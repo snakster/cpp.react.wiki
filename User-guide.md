@@ -22,6 +22,18 @@ template
 RVarSignal<Domain,RSignal<Domain,TInner>> MakeVar(V&& value);
 ```
 
+Example:
+```C++
+REACTIVE_DOMAIN(MyDomain);
+
+auto var1 = MyDomain::MakeVar(10);
+auto var2 = MyDomain::MakeVar(20);
+
+auto c = var1 + var2;
+
+Observe(c, [] (int c) { /* c changed /* };
+```
+
 ### Signals
 
 ### Event streams
