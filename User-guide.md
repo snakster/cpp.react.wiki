@@ -1,3 +1,4 @@
+Example:
 ```C++
 REACTIVE_DOMAIN(MyDomain);
 
@@ -20,6 +21,7 @@ cout << "area: " << area() << endl;     // => area: 20
 cout << "volume: " << volume() << endl; // => volume: 60
 ```
 
+Reference:
 ```C++
 using std::decay;
 using std::enable_if;
