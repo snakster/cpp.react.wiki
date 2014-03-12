@@ -12,12 +12,12 @@ auto depth  = MyDomain::MakeVar(3);
 auto area   = width * height;
 auto volume = area * depth;
 
-cout << "area: " << area() << endl;     // => area: 2
+cout << "area: "   << area()   << endl; // => area: 2
 cout << "volume: " << volume() << endl; // => volume: 6
 
 width <<= 10;
 
-cout << "area: " << area() << endl;     // => area: 20
+cout << "area: "   << area()   << endl; // => area: 20
 cout << "volume: " << volume() << endl; // => volume: 60
 ```
 
