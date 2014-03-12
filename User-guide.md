@@ -19,6 +19,7 @@ width <<= 10;
 
 cout << "area: " << area() << endl;     // => area: 20
 cout << "volume: " << volume() << endl; // => volume: 60
+```
 
 ```C++
 Observe(area   , [] (int newArea)   { cout << "area changed: << newArea << endl; };
