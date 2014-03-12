@@ -1,5 +1,8 @@
 Example:
 ```C++
+using namespace std;
+using namespace react;
+
 REACTIVE_DOMAIN(MyDomain);
 
 auto width  = MyDomain::MakeVar(1);
@@ -9,9 +12,6 @@ auto depth  = MyDomain::MakeVar(3);
 auto area   = width * height;
 auto volume = area * depth;
 
-Observe(area   , [] (int newArea)   { /* area updated */ };
-Observe(volume , [] (int newVolume) { /* volume updated */ };
-
 cout << "area: " << area() << endl;     // => area: 2
 cout << "volume: " << volume() << endl; // => volume: 6
 
@@ -19,6 +19,12 @@ width <<= 10;
 
 cout << "area: " << area() << endl;     // => area: 20
 cout << "volume: " << volume() << endl; // => volume: 60
+
+```C++
+Observe(area   , [] (int newArea)   { cout << "area changed: << newArea << endl; };
+Observe(volume , [] (int newVolume) { cout << "volume changed: << newVolume<< endl; };
+
+height <<= 20;
 ```
 
 Reference:
