@@ -7,7 +7,7 @@ template
 	class = std::enable_if<
 		! IsSignalT<Domain,S>::value>::type
 >
-auto MakeVar(V&& value)	-> RVarSignal<Domain,S>;
+RVarSignal<Domain,S> MakeVar(V&& value);
 
 template
 <
@@ -18,7 +18,7 @@ template
 	class = std::enable_if<
 		IsSignalT<Domain,S>::value>::type
 >
-auto MakeVar(V&& value) -> RVarSignal<Domain,RSignal<Domain,TInner>>;
+RVarSignal<Domain,RSignal<Domain,TInner>> MakeVar(V&& value);
 ```
 
 ### Signals
