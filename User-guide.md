@@ -1,4 +1,26 @@
 ```C++
+REACTIVE_DOMAIN(MyDomain);
+
+auto width  = MyDomain::MakeVar(1);
+auto height = MyDomain::MakeVar(2);
+auto depth  = MyDomain::MakeVar(3);
+
+auto area   = width * height;
+auto volume = area * depth;
+
+Observe(area   , [] (int newArea)   { /* area updated */ };
+Observe(volume , [] (int newVolume) { /* volume updated */ };
+
+cout << "area: " << area() << endl;     // => area: 2
+cout << "volume: " << volume() << endl; // => volume: 6
+
+width <<= 10;
+
+cout << "area: " << area() << endl;     // => area: 20
+cout << "volume: " << volume() << endl; // => volume: 60
+```
+
+```C++
 using std::decay;
 using std::enable_if;
 
@@ -21,19 +43,6 @@ template
 >
 RVarSignal<Domain,RSignal<Domain,TInner>> MakeVar(V&& value);
 ```
-
-Example:
-```C++
-REACTIVE_DOMAIN(MyDomain);
-
-auto var1 = MyDomain::MakeVar(10);
-auto var2 = MyDomain::MakeVar(20);
-
-auto c = var1 + var2;
-
-Observe(c, [] (int c) { /* c changed /* };
-```
-
 ### Signals
 
 ### Event streams
