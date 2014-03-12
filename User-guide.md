@@ -22,8 +22,8 @@ cout << "volume: " << volume() << endl; // => volume: 60
 ```
 
 ```C++
-Observe(area   , [] (int newArea)   { cout << "area changed: " << newArea << endl; };
-Observe(volume , [] (int newVolume) { cout << "volume changed: " << newVolume<< endl; };
+Observe(area  , [] (int newArea)   { cout << "area changed: " << newArea << endl; };
+Observe(volume, [] (int newVolume) { cout << "volume changed: " << newVolume<< endl; };
 
 height <<= 20;
 ```
