@@ -6,8 +6,8 @@ Q = Successors of changed input nodes
 
 While Q is not empty:
   P = {}
-  Find minimum level k in Q
-  Move nodes with level k from Q to P
+  Find minimum level m in Q
+  Move nodes with level m from Q to P
   Update nodes in P
   Add successors of changed nodes to Q
 ```
