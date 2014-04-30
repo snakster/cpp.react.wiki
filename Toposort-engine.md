@@ -73,6 +73,7 @@ void main()
 
         auto out = op1 + op2;
 
+        // op1 and op2 can be recalculated in parallel
         in <<= 123456789;
     }
 
@@ -86,6 +87,7 @@ void main()
 
         auto x = (a + b) * c;
 
+        // Thread-safe input from multiple-threads (note: unspecified order)
         std::thread t1{ [&] { a <<= 10; } };
         std::thread t2{ [&] { b <<= 100; } };
         std::thread t3{ [&] { c <<= 1000; } };
