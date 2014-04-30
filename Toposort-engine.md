@@ -18,8 +18,8 @@ Q[t] = Successors of changed input nodes
 
 While any Q[t] is not empty:
   P = {}
-  Find global minimum level k over all Q[t]
-  Move nodes with level k from each Q[t] to P
+  Find global minimum level m over all Q[t]
+  Move nodes with level m from each Q[t] to P
   Map nodes in P to workers and update them
   Add successors of changed nodes to Q[t]
 ```
