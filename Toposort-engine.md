@@ -1,4 +1,13 @@
-# Usage
+# Contents
+* [Usage](#usage)
+* [Details](#details)
+  - [Concept](#concept)
+  - [Update policies](#update-policies)
+
+
+Usage
+=====
+
 ### Synopsis
 ``` C++
 #include "react/engine/ToposortEngine.h"
@@ -101,7 +110,9 @@ void main()
 }
 ```
 
-# Description
+Details
+=======
+
 ## Concept
 The toposort engine uses a topological sorting to order node updates. Each node is assigned a level, which is the maximum level of its predecessors plus 1. Nodes without any predecessors are at level 0.
 
@@ -109,7 +120,7 @@ This figure shows how the update propagation proceeds in level iterations after 
 
 <img src="images/toposort1.png" alt="Drawing" width="75%"/>
 
-## Updating policies
+## Update policies
 
 ### Sequential
 ##### Algorithm
