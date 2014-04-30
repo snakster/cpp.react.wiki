@@ -1,4 +1,6 @@
-# Contents
+Contents
+========
+
 * [Usage](#usage)
 * [Details](#details)
   - [Concept](#concept)
@@ -121,9 +123,10 @@ This figure shows how the update propagation proceeds in level iterations after 
 <img src="images/toposort1.png" alt="Drawing" width="75%"/>
 
 ## Update policies
+Toposort supports both single- and multi-threaded update policies. If a domain is not declared with an explicit engine, `Toposort<sequential>` is used as the default.
 
 ### Sequential
-##### Algorithm
+Sequential toposort can be implemented with a priority queue that's ordered by node level, but to reduce the number of swaps, we use the following algorithm:
 ```
 Q = Successors of changed input nodes
 
@@ -134,9 +137,10 @@ While Q is not empty:
   Update nodes in P
   Add successors of changed nodes to Q
 ```
+`Q` contains all nodes that are scheduled to be updated eventually. `P` contains all nodes with the same level that are to be updated next. Selecting and moving nodes from `Q` to `P` can be done efficiently by partitioning `Q`, which only has to be done once per iteration.
 
 ### Parallel
-##### Algorithm
+Parallel toposort allows to update nodes on the same level in parallel, i.e. by doing a `parallel_for` over `P`. This means that multiple threads might add successors of changed nodes to `Q`. To avoid contention, a thread-local data structure holds a buffer Q[t] and keeps track of its own minimum level:
 ```
 Q[t] = Successors of changed input nodes
 
@@ -147,5 +151,8 @@ While any Q[t] is not empty:
   Map nodes in P to tasks and update them in parallel
   Add successors of changed nodes to Q[t]
 ```
-##### Task mapping
+The `parallel_for` over `P` maps the total range of nodes to tasks based on node weights, which indicates how computationally expensive their update is. The range is recursively split as shown in this example:
+
 <img src="images/toposort2.png" alt="Drawing" width="50%" />
+
+This also means that if a range does not exceed a certain weight threshold and is thus not splittable, there is no need to spawn additional tasks.
