@@ -120,7 +120,7 @@ The toposort engine uses a topological sorting to order node updates. Each node 
 
 This figure shows how the update propagation proceeds in level iterations after a node has been changed:
 
-<img src="images/toposort1.png" alt="Drawing" width="75%"/>
+<img src="images/toposort1.png" alt="Drawing" width="65%"/>
 
 ## Update policies
 Toposort supports both single- and multi-threaded update policies. If a domain is not declared with an explicit engine, `Toposort<sequential>` is used as the default.
