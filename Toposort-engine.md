@@ -140,7 +140,7 @@ While Q is not empty:
 `Q` contains all nodes that are scheduled to be updated eventually. `P` contains all nodes with the same level that are to be updated next. Selecting and moving nodes from `Q` to `P` can be done efficiently by partitioning `Q`, which only has to be done once per iteration.
 
 ### Parallel
-Parallel toposort allows to update nodes on the same level in parallel, i.e. by doing a `parallel_for` over `P`. This means that multiple threads might add successors of changed nodes to `Q`. To avoid contention, a thread-local data structure holds a buffer Q[t] and keeps track of its own minimum level:
+Parallel toposort allows to update nodes on the same level in parallel, i.e. by doing a `parallel_for` over `P`. This means that multiple threads might add successors of changed nodes to `Q`. To avoid contention, a thread-local data structure holds a buffer `Q[t]` and keeps track of its own minimum level. The algorithm is summarized here:
 ```
 Q[t] = Successors of changed input nodes
 
