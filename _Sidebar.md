@@ -1,13 +1,11 @@
 Contents
 ========
 
-Basics
-------
+#### Basics
 * Signals
 * Events
 
-Propagation engines
--------------------
+#### Propagation engines
   - Toposort
   - Pulsecount
   - Subtree
