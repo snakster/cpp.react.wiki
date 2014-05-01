@@ -6,6 +6,6 @@ Contents
 * Events
 
 #### Propagation engines
-  - Toposort
-  - Pulsecount
-  - Subtree
+* [Toposort](toposort)
+* [Pulsecount](pulsecount)
+* [Subtree](subtree)
