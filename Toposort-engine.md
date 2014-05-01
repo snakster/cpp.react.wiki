@@ -24,29 +24,18 @@ Usage
 ``` C++
 namespace react
 {
-	// Update policy tags
-	struct sequential;
-	struct sequential_queue;
-	struct parallel;
-	struct parallel_queue;
-	struct parallel_pipeline;
-
-	// Engines
-	template <typename UpdatePolicy>
-	class ToposortEngine;
-
 	// Single-threaded sequential updating
-	template <> class ToposortEngine<sequential>;
+	class ToposortEngine<sequential>;
 
 	// Multi-threaded parallel updating
-	template <> class ToposortEngine<parallel>;
+	class ToposortEngine<parallel>;
 
 	// Queuing of input from multiple threads
-	template <> class ToposortEngine<sequential_queue>;
-	template <> class ToposortEngine<parallel_queue>;
+	class ToposortEngine<sequential_queue>;
+	class ToposortEngine<parallel_queue>;
 
 	// Pipelining of input from multiple threads (experimental)
-	template <> class ToposortEngine<parallel_pipeline>;
+	class ToposortEngine<parallel_pipeline>;
 }
 ```
 ### Example
