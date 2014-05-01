@@ -143,7 +143,9 @@ While any Q[t] is not empty:
 ```
 The `parallel_for` over `P` maps the total range of nodes to tasks based on node weights, which indicates how computationally expensive their update is. The range is recursively split as shown in this example:
 
+<p align="center">
 <img src="images/toposort2.png" alt="Drawing" width="90%" />
+</p>
 
 This also means that if a range does not exceed a certain weight threshold and is thus not splittable, there is no need to spawn additional tasks.
 
@@ -151,6 +153,8 @@ This also means that if a range does not exceed a certain weight threshold and i
 
 Parallel toposort can only advance to the next level after all updates of the current level are done. This can introduce unnecessary waiting, which results in sub-optimal parallel utilization. The following example shows this:
 
+<p align="center">
 <img src="images/toposort3.png" alt="Drawing" width="180px"/>
+</p>
 
 `op2` represents a computationally expensive operation, while `op1` finishes quickly. Nonetheless, the successor of `op1` can not be updated unless `op2` has completed as well, even though there's no dependency relation between the two.
