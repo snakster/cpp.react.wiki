@@ -5,7 +5,8 @@ Contents
 * [Usage](#usage)
 * [Details](#details)
   - [Concept](#concept)
-  - [Update policies](#update-policies)
+  - [Sequential algorithm](#sequential-algorithm)
+  - [Parallel algorithm](#sequential-algorithm)
   - [Issues](#issues)
 
 Motivation
@@ -128,9 +129,7 @@ This figure shows how the update propagation proceeds in level iterations after 
 
 <img src="images/toposort1.png" alt="Drawing" width="65%"/>
 
-## Update policies
-
-### Sequential
+## Sequential algorithm
 Sequential toposort executes updates in the same thread that triggered the input. It can be implemented with a priority queue that's ordered by node level, but to reduce the number of swaps, we use the following algorithm:
 ```
 Q = Successors of changed input nodes
@@ -144,7 +143,7 @@ While Q is not empty:
 ```
 `Q` contains all nodes that are scheduled to be updated eventually. `P` contains all nodes with the same level that are to be updated next. Selecting and moving nodes from `Q` to `P` can be done efficiently by partitioning `Q`, which only has to be done once per iteration.
 
-### Parallel
+## Parallel algorithm
 Parallel toposort allows to update nodes on the same level in parallel, i.e. by doing a `parallel_for` over `P`. This means that multiple threads might add successors of changed nodes to `Q`. To avoid contention, a thread-local data structure holds a buffer `Q[t]` and keeps track of its own minimum level. The algorithm is summarized here:
 ```
 Q[t] = Successors of changed input nodes
