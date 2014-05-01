@@ -8,7 +8,7 @@
 Motivation
 ==========
 
-
+The _Pulsecount_ engine is specifically designed for parallel updating with maximum utilization. Unlike parallel toposort, it allows independent progress in unrelated regions of the graph, at the cost of additional synchronization overhead. 
 
 Usage
 =====
@@ -20,18 +20,17 @@ Usage
 ``` C++
 namespace react
 {
-	// Update policy tags
-	struct parallel;
-	struct parallel_queue;
-
-	// Engines
-	template <typename UpdatePolicy>
-	class PulsecountEngine;
-
 	// Multi-threaded parallel updating
-	template <> class PulsecountEngine<parallel>;
+	class PulsecountEngine<parallel>;
 
 	// Queuing of input from multiple threads
-	template <> class PulsecountEngine<parallel_queue>;
+	class PulsecountEngine<parallel_queue>;
 }
 ```
+
+Details
+=======
+
+## Concept
+
+## Algorithm
