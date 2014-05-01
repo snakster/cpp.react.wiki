@@ -8,7 +8,7 @@
 Motivation
 ==========
 
-The _Pulsecount_ engine is specifically designed for parallel updating with maximum utilization. Unlike parallel toposort, it allows independent progress in unrelated regions of the graph, at the cost of additional synchronization overhead. 
+The _Pulsecount_ engine supports parallel updating and aims to maximize utilization. Unlike parallel toposort, it allows independent progress in unrelated regions of the graph, at the cost of additional synchronization overhead. 
 
 Usage
 =====
@@ -32,5 +32,7 @@ Details
 =======
 
 ## Concept
+The graph is traversed in parallel by forking on multiple outgoing edges and joining on multiple incoming edges.
 
 ## Algorithm
+TODO
