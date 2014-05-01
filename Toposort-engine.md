@@ -168,4 +168,4 @@ Toposort can only advance to the next level after all updates of the current lev
 
 <img src="images/toposort3.png" alt="Drawing" width="200px"/>
 
-Here, `op2` represenations a long lasting compuation, while `op1` finishes quickly. Nonetheless, the successor of `op1` can not be updated, until `op2` has completed, even though there's no dependency relation between the two.
+Here, `op2` represents a computationally expensive operation, while `op1` finishes quickly. Nonetheless, the successor of `op1` can not be updated unless `op2` has completed as well, even though there's no dependency relation between the two.
