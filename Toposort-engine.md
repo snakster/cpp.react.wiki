@@ -1,11 +1,16 @@
 Contents
 ========
 
+* [Motivation](#motivation)
 * [Usage](#usage)
 * [Details](#details)
   - [Concept](#concept)
   - [Update policies](#update-policies)
 
+Motivation
+==========
+
+Toposort is the strategy used by many reactive programming implementations to ensure that no node is updated before any successors that would be updated in the same turn. It is the primary (and only) engine for single-threaded updating, but supports parallel updates as well.
 
 Usage
 =====
@@ -123,10 +128,9 @@ This figure shows how the update propagation proceeds in level iterations after 
 <img src="images/toposort1.png" alt="Drawing" width="65%"/>
 
 ## Update policies
-Toposort supports both single- and multi-threaded update policies. If a domain is not declared with an explicit engine, `Toposort<sequential>` is used as the default.
 
 ### Sequential
-Sequential toposort can be implemented with a priority queue that's ordered by node level, but to reduce the number of swaps, we use the following algorithm:
+Sequential toposort executes updates in the same thread that triggered the input. It can be implemented with a priority queue that's ordered by node level, but to reduce the number of swaps, we use the following algorithm:
 ```
 Q = Successors of changed input nodes
 
