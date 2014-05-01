@@ -1,6 +1,3 @@
-Contents
-========
-
 * [Motivation](#motivation)
 * [Usage](#usage)
 * [Details](#details)
