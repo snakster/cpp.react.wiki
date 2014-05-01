@@ -6,6 +6,7 @@ Contents
 * [Details](#details)
   - [Concept](#concept)
   - [Update policies](#update-policies)
+  - [Issues](#issues)
 
 Motivation
 ==========
@@ -160,3 +161,11 @@ The `parallel_for` over `P` maps the total range of nodes to tasks based on node
 <img src="images/toposort2.png" alt="Drawing" width="50%" />
 
 This also means that if a range does not exceed a certain weight threshold and is thus not splittable, there is no need to spawn additional tasks.
+
+## Issues
+
+Toposort can only advance to the next level after all updates of the current level are done. This can have a negative impact on parallel utilization as shown in this example:
+
+<img src="images/toposort3.png" alt="Drawing" width="200px"/>
+
+Here, `op2` represenations a long lasting compuation, while `op1` finishes quickly. Nonetheless, the successor of `op1` can not be updated, until `op2` has completed, even though there's no dependency relation between the two.
