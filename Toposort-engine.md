@@ -164,7 +164,7 @@ This also means that if a range does not exceed a certain weight threshold and i
 
 ## Issues
 
-Toposort can only advance to the next level after all updates of the current level are done. This can introduce unnecessary waiting, which results in sub-optimal parallel utilization. The following example shows this:
+Parallel toposort can only advance to the next level after all updates of the current level are done. This can introduce unnecessary waiting, which results in sub-optimal parallel utilization. The following example shows this:
 
 <img src="images/toposort3.png" alt="Drawing" width="150px"/>
 
