@@ -1,6 +1,3 @@
-Contents
-========
-
 #### Basics
 * Signals
 * Events
