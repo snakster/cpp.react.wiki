@@ -1,4 +1,4 @@
-* [Reactive types](Reactive-Types)
+* [Reactive types](Reactive-values)
   - Signal
   - Event
   - Observer
