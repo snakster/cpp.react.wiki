@@ -1,6 +1,7 @@
-#### Basics
-* Signals
-* Events
+#### Reactive types
+* Signal
+* Event
+* Observer
 
 #### Propagation engines
 * [Toposort](Toposort-engine)
