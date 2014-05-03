@@ -1,8 +1,9 @@
-* [Reactive values](Reactive-values)
+* [Reactives](Reactive-values)
   - Signal
   - Event
   - Observer
+* [Algorithms]()
 * [Propagation engines]()
   - [Toposort](Toposort-engine)
   - [Pulsecount](Pulsecount-engine)
-  - [Subtree](subtree)
+  - [Subtree](Subtree-engine)
