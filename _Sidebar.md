@@ -1,12 +1,14 @@
 User guide
 ==========
-
-* [Reactives](Reactive-values)
+* [Basics](Basics)
+* [Reactive types](Reactive-types)
   - Signal
   - Event
   - Observer
-* [Algorithms]()
-* [Propagation engines]()
+* [Reactive operations](Reactive-operations)
+* [Reactive objects](Reactive-objects)
+* [Transactions](Transactions)
+* [Propagation engines](Propagation-engines)
   - [Toposort](Toposort-engine)
   - [Pulsecount](Pulsecount-engine)
   - [Subtree](Subtree-engine)
