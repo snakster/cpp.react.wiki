@@ -1,8 +1,8 @@
-#### Basics
-* Signals
-* Events
-
-#### Propagation engines
-* [Toposort](Toposort-engine)
-* [Pulsecount](Pulsecount-engine)
-* [Subtree](subtree)
+* [Reactive values](Reactive-values)
+  - Signal
+  - Event
+  - Observer
+* [Propagation policies]()
+  - [Toposort](Toposort-engine)
+  - [Pulsecount](Pulsecount-engine)
+  - [Subtree](subtree)
