@@ -4,7 +4,7 @@ This library provides two basic reactive value types: [_Signals_]() and [_Events
 * [_Observers_](), defined in `react/Observer.h`.
 
 #### Example code
-```
+``` C++
 REACTIVE_DOMAIN(D);
 VarSignal a = D::MakeVar(...);
 VarSginal b = D::MakeVar(...);
