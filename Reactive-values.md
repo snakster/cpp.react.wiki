@@ -14,4 +14,4 @@ Signal    x = (a + b) * c;
 
 Dataflow graph | Reference graph |
 |----------------|-----------------|
-| <img src="images/reactives1.png" alt="Drawing" width="40%" /> | <img src="images/reactives2.png" alt="Drawing" width="60%" /> |
+| <img src="images/reactives1.png" alt="Drawing" width="200px" /> | <img src="images/reactives2.png" alt="Drawing" width="300px" /> |
