@@ -3,6 +3,6 @@ This library provides two basic reactive value types: [_Signals_]() and [_Events
 
 * [_Observers_](), defined in `react/Observer.h`.
 
-<p align="center">
-<img src="images/reactives1.png" alt="Drawing" width="200px" />
-</p>
+| Dataflow graph | Reference graph |
+|----------------|-----------------|
+| <img src="images/reactives1.png" alt="Drawing" width="200px" /> | <img src="images/reactives2.png" alt="Drawing" width="200px" /> |
