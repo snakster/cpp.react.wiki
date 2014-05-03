@@ -2,7 +2,7 @@
   - Signal
   - Event
   - Observer
-* [Propagation policies]()
+* [Propagation engines]()
   - [Toposort](Toposort-engine)
   - [Pulsecount](Pulsecount-engine)
   - [Subtree](subtree)
