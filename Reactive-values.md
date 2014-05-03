@@ -3,6 +3,15 @@ This library provides two basic reactive value types: [_Signals_]() and [_Events
 
 * [_Observers_](), defined in `react/Observer.h`.
 
-| Dataflow graph | Reference graph |
+Example code:
+```
+REACTIVE_DOMAIN(D);
+VarSignal a = D::MakeVar(...);
+VarSginal b = D::MakeVar(...);
+VarSginal c = D::MakeVar(...);
+Signal    x = (a + b) * c;
+```
+
+Dataflow graph | Reference graph |
 |----------------|-----------------|
 | <img src="images/reactives1.png" alt="Drawing" width="200px" /> | <img src="images/reactives2.png" alt="Drawing" width="300px" /> |
