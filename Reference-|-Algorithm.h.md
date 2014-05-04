@@ -2,7 +2,7 @@
 `#include "react/Algorithm.h"`
 
 ### Summary
-Contains reactive operations that combine signals and events.
+Contains various reactive operations to combine and convert signals and events.
 
 # Functions
 
