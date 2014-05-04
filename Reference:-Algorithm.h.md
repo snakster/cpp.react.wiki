@@ -5,8 +5,12 @@
 Contains reactive operations that combine signals and events.
 
 # Functions
+
 ### Fold
+
 ###### Description
+Computes signal value by iteratively combining the current value with values from an event stream.
+
 ###### Syntax
 ``` C++
 template
@@ -20,15 +24,27 @@ template
 Signal<D,S> Fold(V&& init, const Events<D,E>& events, F&& func);
 ```
 ###### Parameters
-Name      | Description
-:---------|:-----------
-init      | Initial value of the signal.
-events    | Source of events to be folded.
-func      | Fold function. Must be implicitly convertible to `S(S,E)`.
+<table>
+	<tr>
+		<td> init </td>
+		<td> The initial signal value. </td>
+	</tr>
+	<tr>
+		<td> events </td>
+		<td> The events to be folded.</td>
+	</tr>
+	<tr>
+		<td> func </td>
+		<td> The combination function. Signature must be equivalent to <code>S func(const S& currentValue, const E& event)</code>. </td>
+	</tr>
+</table>
 
 ### Iterate
-###### Description:
-###### Syntax:
+
+###### Description
+Computes signal value by transforming the current value for every received event. Unlike `Fold`, the values of the events are irrelevant.
+
+###### Syntax
 ``` C++
 template
 <
@@ -38,12 +54,31 @@ template
 	typename F,
 	typename S = std::decay<V>::type
 >
-Signal<D,S> Fold(V&& init, const Events<D,E>& events, F&& func);
+Signal<D,S> Iterate(V&& init, const Events<D,E>& trigger, F&& func);
 ```
 
+###### Parameters
+<table>
+	<tr>
+		<td> init </td>
+		<td> The initial signal value. </td>
+	</tr>
+	<tr>
+		<td> trigger </td>
+		<td> The trigger events. </td>
+	</tr>
+	<tr>
+		<td> func </td>
+		<td> The iteration function. Signature must be equivalent to <code>S func(const S& currentValue)</code>. </td>
+	</tr>
+</table>
+
 ### Hold
-###### Description:
-###### Syntax:
+
+###### Description
+Creates a signal that holds on to the most recent event.
+
+###### Syntax
 ``` C++
 template
 <
@@ -54,9 +89,24 @@ template
 Signal<D,T> Hold(V&& init, const Events<D,T>& events);
 ```
 
+###### Parameters
+<table>
+	<tr>
+		<td> init </td>
+		<td> The initial signal value. </td>
+	</tr>
+	<tr>
+		<td> events </td>
+		<td> Hold most recent event from this event stream. </td>
+	</tr>
+</table>
+
 ### Snapshot
-###### Description:
-###### Syntax:
+
+###### Description
+Creates a signal which is set to current value of other signal whenever an event is received.
+
+###### Syntax
 ``` C++
 template
 <
@@ -67,9 +117,24 @@ template
 Signal<D,S> Snapshot(const Signal<D,S>& target, const Events<D,E>& trigger);
 ```
 
+###### Parameters
+<table>
+	<tr>
+		<td> target </td>
+		<td> The other signal. </td>
+	</tr>
+	<tr>
+		<td> trigger </td>
+		<td> The trigger events. </td>
+	</tr>
+</table>
+
 ### Monitor
-###### Description:
-###### Syntax:
+
+###### Description
+Creates an event stream that emits changed values of target signal.
+
+###### Syntax
 ``` C++
 template
 <
@@ -79,9 +144,20 @@ template
 Events<D,S> Monitor(const Signal<D,S>& target);
 ```
 
+###### Parameters
+<table>
+	<tr>
+		<td> target </td>
+		<td> The monitored signal. </td>
+	</tr>
+</table>
+
 ### Pulse
-###### Description:
-###### Syntax:
+
+###### Description
+Creates an event stream that emits the current value of a given signal whenever an event is received. The values of the received events are irrelevant.
+
+###### Syntax
 ``` C++
 template
 <
@@ -92,8 +168,22 @@ template
 Events<D,S> Pulse(const Signal<D,S>& target, const Events<D,E>& trigger);
 ```
 
+###### Parameters
+<table>
+	<tr>
+		<td> target </td>
+		<td> The signal whose value is emitted. </td>
+	</tr>
+	<tr>
+		<td> trigger </td>
+		<td> The event stream that triggers the pulses. </td>
+	</tr>
+</table>
+
 ### Changed
+
 ###### Description:
+
 ###### Syntax:
 ``` C++
 template
