@@ -218,3 +218,15 @@ template
 >
 Events<D,EventToken> ChangedTo(const Signal<D,S>& target, V&& value);
 ```
+
+###### Parameters
+<table>
+	<tr>
+		<td> target </td>
+		<td> The monitored signal. </td>
+	</tr>
+	<tr>
+		<td> value</td>
+		<td> The tested value. Must be comparable to value of S with `==`. </td>
+	</tr>
+</table>
