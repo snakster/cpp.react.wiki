@@ -4,7 +4,7 @@ User guide
 * [Reactive types](Reactive-types)
   - Signal
   - Event
-  - Observer
+* [Observers]()
 * [Reactive operations](Reactive-operations)
 * [Reactive objects](Reactive-objects)
 * [Transactions](Transactions)
