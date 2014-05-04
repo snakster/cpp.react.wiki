@@ -182,7 +182,8 @@ Events<D,S> Pulse(const Signal<D,S>& target, const Events<D,E>& trigger);
 
 ### Changed
 
-###### Description:
+###### Description
+Creates a token stream that emits when signal was changed.
 
 ###### Syntax:
 ``` C++
@@ -194,9 +195,20 @@ template
 Events<D,EventToken> Changed(const Signal<D,S>& target);
 ```
 
+###### Parameters
+<table>
+	<tr>
+		<td> target </td>
+		<td> The monitored signal. </td>
+	</tr>
+</table>
+
 ### ChangedTo
-###### Description:
-###### Syntax:
+
+###### Description
+Creates a token stream that emits when signal was changed to given value.
+
+###### Syntax
 ``` C++
 template
 <
