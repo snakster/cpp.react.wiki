@@ -1,6 +1,11 @@
+### Header
 `#include "react/Algorithm.h"`
 
-## Fold
+### Summary
+Contains reactive operations that combine signals and events.
+
+# Functions
+### Fold
 ###### Description:
 ###### Syntax:
 ``` C++
@@ -15,7 +20,7 @@ template
 Signal<D,S> Fold(V&& init, const Events<D,E>& events, F&& func);
 ```
 
-## Iterate
+### Iterate
 ###### Description:
 ###### Syntax:
 ``` C++
@@ -30,7 +35,7 @@ template
 Signal<D,S> Fold(V&& init, const Events<D,E>& events, F&& func);
 ```
 
-## Hold
+### Hold
 ###### Description:
 ###### Syntax:
 ``` C++
@@ -43,7 +48,7 @@ template
 Signal<D,T> Hold(V&& init, const Events<D,T>& events);
 ```
 
-## Snapshot
+### Snapshot
 ###### Description:
 ###### Syntax:
 ``` C++
@@ -56,7 +61,7 @@ template
 Signal<D,S> Snapshot(const Signal<D,S>& target, const Events<D,E>& trigger);
 ```
 
-## Monitor
+### Monitor
 ###### Description:
 ###### Syntax:
 ``` C++
@@ -68,7 +73,7 @@ template
 Events<D,S> Monitor(const Signal<D,S>& target);
 ```
 
-## Pulse
+### Pulse
 ###### Description:
 ###### Syntax:
 ``` C++
@@ -81,7 +86,7 @@ template
 Events<D,S> Pulse(const Signal<D,S>& target, const Events<D,E>& trigger);
 ```
 
-## Changed
+### Changed
 ###### Description:
 ###### Syntax:
 ``` C++
@@ -93,7 +98,7 @@ template
 Events<D,EventToken> Changed(const Signal<D,S>& target);
 ```
 
-## ChangedTo
+### ChangedTo
 ###### Description:
 ###### Syntax:
 ``` C++
