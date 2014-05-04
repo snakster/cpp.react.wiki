@@ -6,8 +6,8 @@ Contains reactive operations that combine signals and events.
 
 # Functions
 ### Fold
-###### Description:
-###### Syntax:
+###### Description
+###### Syntax
 ``` C++
 template
 <
@@ -19,6 +19,12 @@ template
 >
 Signal<D,S> Fold(V&& init, const Events<D,E>& events, F&& func);
 ```
+###### Parameters
+Name      | Description
+----------|------------
+init      | Initial value of the signal.
+events    | Source of events to be folded.
+func      | Fold function. Must be implicitly convertible to `S(S,E)`.
 
 ### Iterate
 ###### Description:
