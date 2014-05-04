@@ -49,7 +49,8 @@ public:
 		typename ... TArgs,
 		typename S = std::result_of<F(TArgs...)>::type
 	>
-	static TempSignal<D,S,/*unspecified*/> MakeSignal(F&& func, const SignalT<TArgs>& ... args);
+	static TempSignal<D,S,/*unspecified*/>
+		MakeSignal(F&& func, const SignalT<TArgs>& ... args);
 
 	// Forward to react::MakeEventSource
 	template <typename E>
