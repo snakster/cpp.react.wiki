@@ -6,7 +6,7 @@ Contains various reactive operations to combine and convert signals and events.
 
 # Functions
 
-### Fold
+#### Fold
 
 ###### Description
 Computes signal value by iteratively combining the current value with values from an event stream.
@@ -39,7 +39,7 @@ Signal<D,S> Fold(V&& init, const Events<D,E>& events, F&& func);
 	</tr>
 </table>
 
-### Iterate
+#### Iterate
 
 ###### Description
 Computes signal value by transforming the current value for every received event. Unlike `Fold`, the values of the events are irrelevant.
@@ -73,7 +73,7 @@ Signal<D,S> Iterate(V&& init, const Events<D,E>& trigger, F&& func);
 	</tr>
 </table>
 
-### Hold
+#### Hold
 
 ###### Description
 Creates a signal that holds on to the most recent event.
@@ -101,7 +101,7 @@ Signal<D,T> Hold(V&& init, const Events<D,T>& events);
 	</tr>
 </table>
 
-### Snapshot
+#### Snapshot
 
 ###### Description
 Creates a signal which is set to current value of other signal whenever an event is received.
@@ -129,7 +129,7 @@ Signal<D,S> Snapshot(const Signal<D,S>& target, const Events<D,E>& trigger);
 	</tr>
 </table>
 
-### Monitor
+#### Monitor
 
 ###### Description
 Creates an event stream that emits changed values of target signal.
@@ -152,7 +152,7 @@ Events<D,S> Monitor(const Signal<D,S>& target);
 	</tr>
 </table>
 
-### Pulse
+#### Pulse
 
 ###### Description
 Creates an event stream that emits the current value of a given signal whenever an event is received. The values of the received events are irrelevant.
@@ -180,7 +180,7 @@ Events<D,S> Pulse(const Signal<D,S>& target, const Events<D,E>& trigger);
 	</tr>
 </table>
 
-### Changed
+#### Changed
 
 ###### Description
 Creates a token stream that emits when signal was changed.
@@ -203,7 +203,7 @@ Events<D,EventToken> Changed(const Signal<D,S>& target);
 	</tr>
 </table>
 
-### ChangedTo
+#### ChangedTo
 
 ###### Description
 Creates a token stream that emits when signal was changed to given value.
