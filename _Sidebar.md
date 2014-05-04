@@ -15,7 +15,7 @@ User guide
 
 Reference
 =========
-* [Algorithm.h](Reference:-Algorithm.h)
+* [Algorithm.h]("Reference:-Algorithm.h")
 * [Event.h](Event-reference)
 * [Observer.h](Observer-reference)
 * [ReactiveObject.h](ReactiveObject-reference)
