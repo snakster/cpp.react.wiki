@@ -1,7 +1,6 @@
-Non-member functions
---------------------
-
-### Fold
+## Fold
+###### Description:
+###### Syntax:
 ``` C++
 template
 <
@@ -14,7 +13,7 @@ template
 Signal<D,S> Fold(V&& init, const Events<D,E>& events, F&& func);
 ```
 
-### Iterate
+## Iterate
 ``` C++
 template
 <
@@ -27,7 +26,7 @@ template
 Signal<D,S> Fold(V&& init, const Events<D,E>& events, F&& func);
 ```
 
-### Hold
+## Hold
 ``` C++
 template
 <
@@ -38,7 +37,7 @@ template
 Signal<D,T> Hold(V&& init, const Events<D,T>& events);
 ```
 
-### Snapshot
+## Snapshot
 ``` C++
 template
 <
@@ -49,7 +48,7 @@ template
 Signal<D,S> Snapshot(const Signal<D,S>& target, const Events<D,E>& trigger);
 ```
 
-### Monitor
+## Monitor
 ``` C++
 template
 <
@@ -59,7 +58,7 @@ template
 Events<D,S> Monitor(const Signal<D,S>& target);
 ```
 
-### Pulse
+## Pulse
 ``` C++
 template
 <
@@ -70,7 +69,7 @@ template
 Events<D,S> Pulse(const Signal<D,S>& target, const Events<D,E>& trigger);
 ```
 
-### Changed
+## Changed
 ``` C++
 template
 <
@@ -80,7 +79,7 @@ template
 Events<D,EventToken> Changed(const Signal<D,S>& target);
 ```
 
-### ChangedTo
+## ChangedTo
 ``` C++
 template
 <
