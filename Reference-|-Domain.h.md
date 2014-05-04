@@ -1,5 +1,5 @@
 ### Header
-`#include "react/Algorithm.h"`
+`#include "react/Domain.h"`
 
 ### Summary
 Contains the base class for reactive domains and the macro to define them.
