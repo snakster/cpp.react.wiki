@@ -16,9 +16,9 @@ User guide
 Reference
 =========
 * [Algorithm.h](Reference-%7C-Algorithm.h)
-* [Event.h](Event-reference)
-* [Observer.h](Observer-reference)
-* [ReactiveObject.h](ReactiveObject-reference)
-* [Reactor.h](Reactor-reference)
-* [Signal.h](Signal-reference)
-* [Traits.h](Traits-reference)
+* [Event.h](Reference-%7C-Event.h)
+* [Observer.h](Reference-%7C-Observer.h)
+* [ReactiveObject.h](Reference-%7C-ReactiveObject.h)
+* [Reactor.h](Reference-%7C-Reactor.h)
+* [Signal.h](Reference-%7C-Signal.h)
+* [TypeTraits.h](Reference-%7C-TypeTraits.h)
