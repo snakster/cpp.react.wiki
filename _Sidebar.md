@@ -16,6 +16,7 @@ User guide
 Reference
 =========
 * [Algorithm.h](Reference-%7C-Algorithm.h)
+* [Domain.h](Reference-%7C-Domain.h)
 * [Event.h](Reference-%7C-Event.h)
 * [Observer.h](Reference-%7C-Observer.h)
 * [ReactiveObject.h](Reference-%7C-ReactiveObject.h)
