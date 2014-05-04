@@ -1,3 +1,5 @@
+`#include "react/Algorithm.h"`
+
 ## Fold
 ###### Description:
 ###### Syntax:
@@ -14,6 +16,8 @@ Signal<D,S> Fold(V&& init, const Events<D,E>& events, F&& func);
 ```
 
 ## Iterate
+###### Description:
+###### Syntax:
 ``` C++
 template
 <
@@ -27,6 +31,8 @@ Signal<D,S> Fold(V&& init, const Events<D,E>& events, F&& func);
 ```
 
 ## Hold
+###### Description:
+###### Syntax:
 ``` C++
 template
 <
@@ -38,6 +44,8 @@ Signal<D,T> Hold(V&& init, const Events<D,T>& events);
 ```
 
 ## Snapshot
+###### Description:
+###### Syntax:
 ``` C++
 template
 <
@@ -49,6 +57,8 @@ Signal<D,S> Snapshot(const Signal<D,S>& target, const Events<D,E>& trigger);
 ```
 
 ## Monitor
+###### Description:
+###### Syntax:
 ``` C++
 template
 <
@@ -59,6 +69,8 @@ Events<D,S> Monitor(const Signal<D,S>& target);
 ```
 
 ## Pulse
+###### Description:
+###### Syntax:
 ``` C++
 template
 <
@@ -70,6 +82,8 @@ Events<D,S> Pulse(const Signal<D,S>& target, const Events<D,E>& trigger);
 ```
 
 ## Changed
+###### Description:
+###### Syntax:
 ``` C++
 template
 <
@@ -80,6 +94,8 @@ Events<D,EventToken> Changed(const Signal<D,S>& target);
 ```
 
 ## ChangedTo
+###### Description:
+###### Syntax:
 ``` C++
 template
 <
