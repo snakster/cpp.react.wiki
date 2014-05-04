@@ -38,23 +38,9 @@ public:
 	template
 	<
 		typename V,
-		typename S = std::decay<V>::type,
-		class = std::enable_if<
-			!IsSignal<S>::value>::type
+		typename S = std::decay<V>::type
 	>
-	static auto MakeVar(V&& value)
-		-> VarSignalT<S>;
-
-	template
-	<
-		typename V,
-		typename S = std::decay<V>::type,
-		typename TInner = S::ValueT,
-		class = std::enable_if<
-			IsSignal<S>::value>::type
-	>
-	static auto MakeVar(V&& value)
-		-> VarSignalT<SignalT<TInner>>;
+	static VarSignalT<S> MakeVar(V&& value);
 
 	// Forward to react::MakeSignal
 	template
@@ -63,16 +49,13 @@ public:
 		typename ... TArgs,
 		typename S = std::result_of<F(TArgs...)>::type
 	>
-	static auto MakeSignal(F&& func, const SignalT<TArgs>& ... args)
-		-> TempSignal<D,S,/*unspecified*/>;
+	static TempSignal<D,S,/*unspecified*/> MakeSignal(F&& func, const SignalT<TArgs>& ... args);
 
 	// Forward to react::MakeEventSource
 	template <typename E>
-	static auto MakeSource()
-		-> EventSourceT<E>;
+	static EventSourceT<E> MakeEventSource();
 
-	static auto MakeEventSource()
-		-> EventSourceT<EventToken>;
+	static EventSourceT<> MakeEventSource();
 
 	// DoTransaction
 	template <typename F>
@@ -83,21 +66,9 @@ public:
 
 #ifdef REACT_ENABLE_LOGGING
 	static EventLog& Log();
-#endif //REACT_ENABLE_LOGGING
+#endif
 };
 ```
-###### Parameters
-<table>
-<tr>
-<td> init </td>
-<td> The initial signal value. </td>
-</tr>
-<tr>
-<td> events </td>
-<td> The events to be folded.</td>
-</tr>
-<tr>
-<td> func </td>
-<td> The combination function. Signature must be equivalent to <code>S func(const S& currentValue, const E& event)</code>. </td>
-</tr>
-</table>
+
+# Macros
+#### REACTIVE_DOMAIN
