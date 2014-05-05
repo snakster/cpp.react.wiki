@@ -106,7 +106,7 @@ public:
 
 # Functions
 
-### MakeEventSource
+#### MakeEventSource
 
 ###### Description
 Creates a new event source.
@@ -128,7 +128,7 @@ EventSource<D,EventToken> MakeEventSource();
     </tr>
 </table>
 
-### Merge
+#### Merge
 
 ###### Description
 Creates a new event stream that merges events from given streams.
