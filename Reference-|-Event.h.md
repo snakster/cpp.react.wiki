@@ -234,12 +234,8 @@ Observer<D> Observe(const Events<D,EventToken>& subject, F&& func);
 ```
 
 ###### Semantics
-If `E` is not `EventToken`:
-
-For every event `e` in `subject`, `func(e)` is called.
+_If `E` is not `EventToken`_: For every event `e` in `subject`, `func(e)` is called.
 The signature of `func` should be equivalent to `void func(E)`.
 
-Otherwise:
-
-For every event in `subject`, `func()` is called.
+_Otherwise:_ For every event in `subject`, `func()` is called.
 The signature of `func` should be equivalent to `void func(void)`.
