@@ -28,9 +28,10 @@ public:
     Events(const Events&);
     Events(Events&&);
 
-    // Member variant of react::Observe
-    template <typename F>
-    Observer<D> Observe(F&& f) const;
+    // Member variant of react::Filter
+    template <typename ... TValues>
+    TempEvents<D,E,/*unspecified*/>
+        Merge(const Events<D,TValues>& ... args) const;
 
     // Member variant of react::Filter
     template <typename F>
@@ -40,7 +41,12 @@ public:
     // Member variant of react::Transform
     template <typename F>
     TempEvents<D,T,/*unspecified*/>
-	   Transform(F&& f) const;
+       Transform(F&& f) const;
+
+    // Member variant of react::Observe
+    template <typename F>
+    Observer<D> Observe(F&& f) const;
+
 };
 ```
 
@@ -71,7 +77,7 @@ public:
     // Emit without parameter for E=EventToken
     template
     <
-        class = std::enable_if<std::is_same<E,EventToken>::value>::type
+        class = enable_if<is_same<E,EventToken>::value>::type
     >
     void Emit() const;
 
@@ -100,7 +106,7 @@ public:
     // Constructors
     TempEvents();
     TempEvents(const TempEvents&);
-    TempEvents(TempEvents&& other);
+    TempEvents(TempEvents&&);
 };
 ```
 
@@ -120,13 +126,8 @@ template <typename D>
 EventSource<D,EventToken> MakeEventSource();
 ```
 
-###### Type parameters
-<table>
-    <tr>
-        <td> E </td>
-        <td> The event value type. </td>
-    </tr>
-</table>
+###### Semantics
+TODO
 
 #### Merge
 
@@ -139,20 +140,72 @@ template
 <
     typename D,
     typename E,
-    typename ... TArgs
+    typename ... TValues
 >
 TempEvents<D,E,/*unspecified*/>
-    Merge(const Events<D,E>& arg1, const Events<D,TArgs>& ... args);
+    Merge(const Events<D,E>& arg1, const Events<D,TValues>& ... args);
 ```
 
-###### Parameters
-<table>
-    <tr>
-        <td> arg1 </td>
-        <td> The first merged event stream which determines the event value type of the created stream. </td>
-    </tr>
-    <tr>
-        <td> args </td>
-        <td> The other merged event streams. </td>
-    </tr>
-</table>
+###### Semantics
+Emit all events in `arg1, ... args`.
+
+#### Filter
+
+###### Description
+Creates a new event stream that filters events from other stream with the given predicate function.
+
+###### Syntax
+``` C++
+template
+<
+    typename D,
+    typename E,
+    typename F
+>
+TempEvents<D,E,/*unspecified*/>
+    Filter(const Events<D,E>& source, F&& func);
+```
+
+###### Semantics
+For every event `e` in `source`, emit `e` if `func(e) == true`.
+`func` should have a signature equivalent to `bool func(E)`
+
+#### Transform
+
+###### Description
+Creates a new event stream that transforms events from other stream with the given transformation function.
+
+###### Syntax
+``` C++
+template
+<
+    typename D,
+    typename E,
+    typename F,
+    typename T = result_of<F(E)>::type
+>
+TempEvents<D,T,/*unspecified*/>
+    Transform(const Events<D,E>& source, F&& func);
+```
+
+###### Semantics
+For every event `e` in `source`, emit `t = func(e)`.
+`func` should have a signature equivalent to `T func(E)`.
+
+#### Flatten
+
+###### Description
+TODO
+
+###### Syntax
+``` C++
+template
+<
+    typename D,
+    typename T
+>
+Events<D,T> Flatten(const Signal<D,Events<D,T>>& other);
+```
+
+###### Semantics
+TODO
