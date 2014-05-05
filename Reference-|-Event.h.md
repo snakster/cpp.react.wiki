@@ -190,7 +190,7 @@ TempEvents<D,T,/*unspecified*/>
 
 ###### Semantics
 For every event `e` in `source`, emit `t = func(e)`.
-`func` should have a signature equivalent to `T func(E)`.
+The signature of `func` should be equivalent to `T func(E)`.
 
 #### Flatten
 
@@ -209,3 +209,37 @@ Events<D,T> Flatten(const Signal<D,Events<D,T>>& other);
 
 ###### Semantics
 TODO
+
+#### Observe
+
+###### Description
+Creates an observer of the given event stream.
+
+###### Syntax
+``` C++
+template
+<
+    typename D,
+    typename E,
+    typename F
+>
+Observer<D> Observe(const Events<D,E>& subject, F&& func);
+
+template
+<
+    typename D,
+    typename F
+>
+Observer<D> Observe(const Events<D,EventToken>& subject, F&& func);
+```
+
+###### Semantics
+If `E` is not `EventToken`:
+
+For every event `e` in `subject`, `func(e)` is called.
+The signature of `func` should be equivalent to `void func(E)`.
+
+Otherwise:
+
+For every event in `subject`, `func()` is called.
+The signature of `func` should be equivalent to `void func(void)`.
