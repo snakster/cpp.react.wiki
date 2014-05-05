@@ -19,7 +19,7 @@ template
     typename V,
     typename E,
     typename F,
-    typename S = std::decay<V>::type
+    typename S = decay<V>::type
 >
 Signal<D,S> Fold(V&& init, const Events<D,E>& events, F&& func);
 ```
@@ -42,7 +42,7 @@ template
     typename V,
     typename E,
     typename F,
-    typename S = std::decay<V>::type
+    typename S = decay<V>::type
 >
 Signal<D,S> Iterate(V&& init, const Events<D,E>& trigger, F&& func);
 ```
@@ -64,7 +64,7 @@ template
 <
     typename D,
     typename V,
-    typename T = std::decay<V>::type
+    typename T = decay<V>::type
 >
 Signal<D,T> Hold(V&& init, const Events<D,T>& events);
 ```
@@ -159,7 +159,7 @@ template
 <
     typename D,
     typename V,
-    typename S = std::decay<V>::type
+    typename S = decay<V>::type
 >
 Events<D,EventToken> ChangedTo(const Signal<D,S>& target, V&& value);
 ```
