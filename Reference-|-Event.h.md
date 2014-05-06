@@ -5,16 +5,16 @@
 Contains the event stream template classes and functions.
 
 * [Classes](classes)
-  - [Events](events)
-  - [EventSource](eventsource)
-  - [TempEvents](tempevents)
+  - [Events](#events)
+  - [EventSource](#eventsource)
+  - [TempEvents](#tempevents)
 * [Functions](functions)
-  - [MakeEventSource](makeeventsource)
-  - [Forward](forward)
-  - [Merge](merge)
-  - [Filter](filter)
-  - [Transform](transform)
-  - [Observe](observe)
+  - [MakeEventSource](#makeeventsource)
+  - [Forward](#forward)
+  - [Merge](#merge)
+  - [Filter](#filter)
+  - [Transform](#transform)
+  - [Observe](#observe)
 
 # Classes
 
