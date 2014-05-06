@@ -25,7 +25,8 @@ class Observer
 public:
     Observer();
     Observer(Observer&& other);
-    Observer(const Observer&) = delete;
+
+    bool IsValid() const
 
     void Detach();
 };
@@ -60,6 +61,6 @@ void DetachThisObserver();
 ```
 
 ###### Semantics
-This function can be called in an observer callback function to detach it. It is thread-safe.
+This function can be called in an observer callback function to detach it. It is thread-safe. Calling it outside of an observer callback results in undefined behavior.
 
 **Note: Calling `Detach` on an observer that has already been detached with this function results in undefined behavior.**
