@@ -6,7 +6,7 @@ Contains the observer template classes and functions.
 
 # Classes
 
-## DetachHandle
+## Observer
 
 ###### Description
 An instance of this class provides a unique handle to an observer which can be used to detach it explicitly.
