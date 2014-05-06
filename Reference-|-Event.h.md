@@ -4,6 +4,18 @@
 ### Summary
 Contains the event stream template classes and functions.
 
+* [Classes](classes)
+  - [Events](events)
+  - [EventSource](eventsource)
+  - [TempEvents](tempevents)
+* [Functions](functions)
+  - [MakeEventSource](makeeventsource)
+  - [Forward](forward)
+  - [Merge](merge)
+  - [Filter](filter)
+  - [Transform](transform)
+  - [Observe](observe)
+
 # Classes
 
 ## Events
@@ -23,32 +35,55 @@ class Events
 public:
     using ValueT = E;
 
-    // Constructors
     Events();
     Events(const Events&);
     Events(Events&&);
 
-    // Member variant of react::Filter
+    Events<D,E> Forward() const;
+
     template <typename ... TValues>
     TempEvents<D,E,/*unspecified*/>
         Merge(const Events<D,TValues>& ... args) const;
 
-    // Member variant of react::Filter
     template <typename F>
     TempEvents<D,E,/*unspecified*/>
         Filter(F&& f) const;
 
-    // Member variant of react::Transform
     template <typename F>
     TempEvents<D,T,/*unspecified*/>
        Transform(F&& f) const;
 
-    // Member variant of react::Observe
     template <typename F>
     Observer<D> Observe(F&& f) const;
-
 };
 ```
+### Template parameters
+<table>
+<tr>
+<td>E</td>
+<td>Event value type. Aliased as member type <code>ValueT</code></td>
+</tr>
+</table>
+
+### Member functions
+#### (Constructor)
+###### Syntax
+``` C++
+Events();                    // (1)
+Events(const Events& other); // (2)
+Events(Events&& other);      // (3)
+```
+###### Semantics
+(1) Creates an invalid event stream that does not link to an underlying event node.
+
+(2) Creates an event stream that links to the same event node as `other`.
+
+(3) Creates an event stream that moves shared ownership of the event node from `other` to `this`.
+`other` is invalided in the process.
+
+#### Forward, Merge, Filter, Transform, Observe
+###### Description
+Member variants of the respective free functions in namespace `react`, using `*this` as the first argument.
 
 ## EventSource
 
@@ -65,23 +100,16 @@ template
 class EventSource : public Events<D,E>
 {
 public:
-    // Constructors
     EventSource();
     EventSource(const EventSource&);
     EventSource(EventSource&&);
 
-    // Emit event
     template <typename T>
     void Emit(T&& e) const;
 
-    // Emit without parameter for E=EventToken
-    template
-    <
-        class = enable_if<is_same<E,EventToken>::value>::type
-    >
+    template <class = enable_if<is_same<E,EventToken>::value>::type>
     void Emit() const;
 
-    // Operator variant of Emit
     template <typename T>
     const EventSource& operator<<(T&& e) const;
 };
