@@ -16,10 +16,7 @@ If the handle is destroyed without calling `Detach()`, the lifetime of the obser
 
 ###### Synopsis
 ``` C++
-template
-<
-    typename D
->
+template <typename D>
 class Observer
 {
 public:
@@ -29,6 +26,21 @@ public:
     bool IsValid() const
 
     void Detach();
+};
+```
+
+## ScopedObserver
+
+###### Description
+Takes ownership of an observer and automatically detaches it on scope exit.
+
+###### Synopsis
+``` C++
+template <typename D>
+class ScopedObserver
+{
+public:
+    ScopedObserver(Observer<D>&& obs);
 };
 ```
 
