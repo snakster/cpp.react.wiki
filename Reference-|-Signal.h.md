@@ -4,104 +4,213 @@
 ### Summary
 Contains the signal template classes and functions.
 
+* [Classes](classes)
+  - [Signal](#events)
+  - [VarSignal](#varsignal)
+  - [TempSignal](#tempsignal)
+* [Functions](#functions)
+  - [MakeVar](#makevar)
+  - [MakeSignal](#makesignal)
+  - [Flatten](#flatten)
+  - [Observe](#observe)
+
 # Classes
 
 ## Signal
 
 ###### Description
-TODO
+An instances of this class acts as a proxy to a signal node.
+It takes shared ownership of the node, so while it exists, the node will not be destroyed.
+Copy, move and assignment semantics are similar to `std::shared_ptr`.
 
 ###### Synopsis
 ``` C++
-template
-<
-    typename D,
-    typename S
->
-class Signal
+namespace react
 {
-public:
-    using ValueT = S;
+    template
+    <
+        typename D,
+        typename S
+    >
+    class Signal
+    {
+    public:
+        using ValueT = S;
 
-    // Constructors
-    Signal();
-    Signal(const Signal&);
-    Signal(Signal&&);
+        // Constructor
+        Signal();
+        Signal(const Signal&);
+        Signal(Signal&&);
 
-    // Returns the current signal value
-    const S& Value() const;
-    const S& operator()() const;
+        // Tests if two Signal instances are equal
+        bool Equals(const Signal& other) const;
 
-    // Equivalent to react::Observe(*this)
-    template <typename F>
-    Observer<D> Observe(F&& f) const;
+        // Tests if this instance is linked to a node
+        bool IsValid() const;
 
-    // Equivalent to react::Flatten(*this)
-    template <class = enable_if<IsReactive<S>::value>::type>
-    S Flatten() const;
-};
+        // Returns the current signal value
+        const S& Value() const;
+        const S& operator()() const;
+
+        // Equivalent to react::Flatten(*this)
+        S Flatten() const;
+
+        // Equivalent to react::Observe(*this, f)
+        Observer<D> Observe(F&& f) const;
+    };
+}
 ```
+
+### Template parameters
+<table>
+<tr>
+<td>S</td>
+<td>Signal value type. Aliased as member type <code>ValueT</code>.</td>
+</tr>
+</table>
+
+### Member functions
+
+#### (Constructor)
+###### Syntax
+``` C++
+Signal();                    // (1)
+Signal(const Events& other); // (2)
+Signal(Events&& other);      // (3)
+```
+###### Semantics
+(1) Creates an invalid signal that is not linked to a signal node.
+
+(2) Creates a signal that links to the same signal node as `other`.
+
+(3) Creates a signal that moves shared ownership of the signal node from `other` to `this`.
+As a result, `other` becomes invalid.
+
+#### Equals
+###### Syntax
+``` C++
+bool Equals(const Signal& other) const;
+```
+
+###### Semantics
+Returns true, if both `this` and `other` link to the same event node.
+This function is used to compare two signals, because `==` is used as a combination operator instead.
+
+#### IsValid
+###### Syntax
+``` C++
+bool IsValid() const;
+```
+
+###### Semantics
+Returns true, if `this` is linked to a signal node.
+
+#### Value, operator `()`
+###### Syntax
+``` C++
+const S& Value() const;
+const S& operator()() const;
+```
+
+###### Semantics
+Returns a const reference to the current signal value.
+
+#### Flatten, Observe
+###### Syntax
+``` C++
+template <class = std::enable_if<IsReactive<S>::value>::type>
+S Flatten() const;
+
+template <typename F>
+Observer<D> Observe(F&& f) const;
+```
+
+###### Semantics
+Semantically equivalent to the respective free functions in namespace `react`.
 
 ## VarSignal
 
 ###### Description
-TODO
+A variable signal extends the immutable `Signal` interface with functions that support imperative value input.
 
 ###### Synopsis
 ``` C++
-template
-<
-    typename D,
-    typename S
->
-class VarSignal : public Signal<D,S>
+namespace react
 {
-public:
-    // Constructors
-    VarSignal();
-    VarSignal(const VarSignal&);
-    VarSignal(VarSignal&&);
+    template
+    <
+        typename D,
+        typename S
+    >
+    class VarSignal : public Signal<D,S>
+    {
+    public:
+        // Constructor
+        VarSignal();
+        VarSignal(const VarSignal&);
+        VarSignal(VarSignal&&);
 
-    // Set signal value
-    void Set(const S& newValue) const;
-    void Set(S&& newValue) const;
+        // Set new signal value
+        void Set(const S& newValue) const;
+        void Set(S&& newValue) const;
 
-    // Operator variant of Set
-    const VarSignal& operator<<=(const S& newValue) const;
-    const VarSignal& operator<<=(S&& newValue) const;
-};
+        // Operator version of Set
+        const VarSignal& operator<<=(const S& newValue) const;
+        const VarSignal& operator<<=(S&& newValue) const;
+    };
+}
 ```
 
 ## TempSignal
 
 ###### Description
-TODO
+This class exposes additional type information of the linked node, which enables r-value based node merging at compile time.
+`TempSignal` is usually not used as an l-value type, but instead implicitly converted to `Signal`.
 
 ###### Synopsis
 ``` C++
-template
-<
-    typename D,
-    typename S,
-    typename TOp
->
-class TempSignal : public Signal<D,S>
+namespace
 {
-public:
-    // Constructors
-    TempSignal();
-    TempSignal(const TempSignal&);
-    TempSignal(TempSignal&&);
-};
+    template
+    <
+        typename D,
+        typename S,
+        typename TOp
+    >
+    class TempSignal : public Signal<D,S>
+    {
+    public:
+        // Constructor
+        TempSignal();
+        TempSignal(const TempSignal&);
+        TempSignal(TempSignal&&);
+    };
+}
 ```
 
 # Functions
 
+###### Synopsis
+``` C++
+namespace react
+{
+    //Creates a new variable signal
+    VarSignal<D,S> MakeVar(V&& init);
+
+    // Creates a signal as a function of other signals
+    TempSignal<D,S,/*unspecified*/>
+        MakeSignal(F&& func, const Signal<D,TValues>& ... args);
+
+    // Creates a new signal by flattening a signal of a signal
+    Signal<D,T> Flatten(const Signal<D,Signal<D,T>>& other);
+
+    // Creates an observer of the given signal
+    Observer<D> Observe(const Signal<D,S>& subject, F&& func);
+}
+    
+```
+
 #### MakeVar
-
-###### Description
-Creates a new variable signal.
-
 ###### Syntax
 ``` C++
 template
@@ -114,13 +223,9 @@ VarSignal<D,S> MakeVar(V&& init);
 ```
 
 ###### Semantics
-TODO
+Creates a new variable signal node and links it to the returned `VarSignal` instance.
 
 #### MakeSignal
-
-###### Description
-Creates a signal as a function of other signals.
-
 ###### Syntax
 ``` C++
 template
@@ -135,14 +240,10 @@ TempSignal<D,S,/*unspecified*/>
 ```
 
 ###### Semantics
-Set value of the returned signal to `func(args.Value(), ...)`.
-This happens to set the initial value and whenever one or more `args` have changed.
+Creates a new signal node with value `v = func(args.Value(), ...)`.
+This value is set on construction and updated when any `args` have changed.
 
 #### Flatten
-
-###### Description
-TODO
-
 ###### Syntax
 ``` C++
 template
@@ -157,10 +258,6 @@ Signal<D,T> Flatten(const Signal<D,Signal<D,T>>& other);
 TODO
 
 #### Observe
-
-###### Description
-Creates an observer of the given signal.
-
 ###### Syntax
 ``` C++
 template
@@ -173,5 +270,5 @@ Observer<D> Observe(const Signal<D,S>& subject, F&& func);
 ```
 
 ###### Semantics
-Whenever the signal value `s` of `subject` changes, `func(s)` is called.
+When the signal value `s` of `subject` changes, `func(s)` is called.
 The signature of `func` should be equivalent to `void func(S)`.
