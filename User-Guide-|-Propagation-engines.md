@@ -1,10 +1,4 @@
-##### Single-threaded
-* ToposortSTEngine
-
-##### Multi-threaded
-* ToposortEngine: Nodes on the same level are updated in parallel
-* ToposortO1Engine: Experimental support for pipelining of concurrent turns
-* FloodingEngine: Greedy parallelization with redundant updates
-* ELMEngine: Parallel updating similar to ELM
-* PulseCountEngine: Parallel updating that marks reachable nodes
-* SourceSetEngine: Parallel updatding similar to SID-UP
+The update propagation strategy is implemented by a propagation engine. This library originated as a research project to compare multiple parallel propagation algorithms; however, those that did not perform well have been removed or consolidated, so three distinct engines remain:
+* [Toposort](User-Guide-%7C-Toposort): Single-threaded propagation with minimum overhead. Also supports parallelism.
+* [Pulsecount](User-Guide-%7C-Pulsecount): Scalable parallel updating at the cost of additional overhead.
+* [Subtree](User-Guide-%7C-Subtree): A hybrid approach between single-threaded Toposort and Pulsecount to balance overhead and parallel utilization.
