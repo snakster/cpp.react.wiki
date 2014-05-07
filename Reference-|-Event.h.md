@@ -4,6 +4,8 @@
 ### Summary
 Contains the event stream template classes and functions.
 
+* [Enumerations](enumerations)
+  - [EventToken](#eventtoken)
 * [Classes](classes)
   - [Events](#events)
   - [EventSource](#eventsource)
@@ -14,14 +16,29 @@ Contains the event stream template classes and functions.
   - [Merge](#merge)
   - [Filter](#filter)
   - [Transform](#transform)
+  - [Flatten](#flatten)
   - [Observe](#observe)
+
+# Enum classes
+
+## EventToken
+
+###### Description
+This class is used as value type of token event streams, which emit events without any value other than the fact that they occured.
+
+###### Definition
+``` C++
+enum class EventToken { token };
+```
 
 # Classes
 
 ## Events
 
 ###### Description
-TODO
+An instances of this class acts as a proxy to an event stream node.
+It takes shared ownership of the node, so while it exists, the node will not be destroyed.
+Copy, move and assignment semantics are similar to `std::shared_ptr`.
 
 ###### Synopsis
 ``` C++
@@ -40,6 +57,10 @@ public:
     Events(Events&&);
 
     Events<D,E> Forward() const;
+
+    bool Equals(const Events& other) const;
+
+    bool IsValid() const;
 
     template <typename ... TValues>
     TempEvents<D,E,/*unspecified*/>
@@ -61,11 +82,12 @@ public:
 <table>
 <tr>
 <td>E</td>
-<td>Event value type. Aliased as member type <code>ValueT</code></td>
+<td>Event value type. Aliased as member type <code>ValueT</code>. If this parameter is omitted, `EventToken` is used as the default.</td>
 </tr>
 </table>
 
 ### Member functions
+
 #### (Constructor)
 ###### Syntax
 ``` C++
@@ -74,12 +96,37 @@ Events(const Events& other); // (2)
 Events(Events&& other);      // (3)
 ```
 ###### Semantics
-(1) Creates an invalid event stream that does not link to an underlying event node.
+(1) Creates an invalid event stream that is not linked to an event node.
 
 (2) Creates an event stream that links to the same event node as `other`.
 
 (3) Creates an event stream that moves shared ownership of the event node from `other` to `this`.
-`other` is invalided in the process.
+As a result, `other` becomes invalid.
+
+#### Equals
+###### Description
+Compares two instances of `Event`.
+
+###### Syntax
+``` C++
+bool Equals(const Events& other) const;
+```
+
+###### Semantics
+Returns true, if both `this` and `other` link to the same event node.
+Since some reactive types use `==` as a combination operator, this function is used for unambiguous comparison.
+
+#### IsValid
+###### Description
+Indicates whether this instance is a valid proxy.
+
+###### Syntax
+``` C++
+bool IsValid() const;
+```
+
+###### Semantics
+Returns true, if `this` links to an event node.
 
 #### Forward, Merge, Filter, Transform, Observe
 ###### Description
@@ -88,7 +135,7 @@ Member variants of the respective free functions in namespace `react`, using `*t
 ## EventSource
 
 ###### Description
-TODO
+An event source extends the immutable `Events` interface with functions that support imperative event input.
 
 ###### Synopsis
 ``` C++
@@ -104,21 +151,61 @@ public:
     EventSource(const EventSource&);
     EventSource(EventSource&&);
 
-    template <typename T>
-    void Emit(T&& e) const;
+    void Emit(const E& e) const;
+    void Emit(E&& e) const;
 
     template <class = enable_if<is_same<E,EventToken>::value>::type>
     void Emit() const;
 
-    template <typename T>
-    const EventSource& operator<<(T&& e) const;
+    const EventSource& operator<<(const E& e) const;
+    const EventSource& operator<<(E&& e) const;
 };
 ```
+
+### Member functions
+
+#### (Constructor)
+Equivalent to constructor of [Events](#events).
+
+#### Emit
+###### Description
+Emits an event.
+
+###### Syntax
+``` C++
+void Emit(const E& e) const;    // (1)
+void Emit(E&& e) const;         // (2)
+
+template <class = enable_if<is_same<E,EventToken>::value>::type>
+void Emit() const;              // (3)
+```
+
+###### Semantics
+Adds `e` to the queue of outgoing events of the linked event source node.
+
+If `Emit` was called inside of a transaction function, it will return after the event has been queued and propagation is delayed until the transaction function returns.
+Otherwise, propagation starts immedately and `Emit` blocks until it's done.
+
+(1) takes an event value argument; (2) allows to omit that for event token streams, where the emitted value is always `token`.
+
+#### Operator `<<`
+###### Description
+Operator equivalent of `Emit`.
+
+###### Syntax
+``` C++
+    const EventSource& operator<<(const E& e) const;
+    const EventSource& operator<<(E&& e) const;
+```
+
+###### Semantics
+Semantically equivalent to `Emit`. In particular, chaining multiple events in a single statement will **not** execute them in a single propagation, unless it happens inside a transaction function.
 
 ## TempEvents
 
 ###### Description
-TODO
+This class exposes additional type information of the linked node, which enables r-value based node merging at compile time.
+`TempEvents` is usually not used as an l-value type, but instead implictly converted to `Events`.
 
 ###### Synopsis
 ``` C++
@@ -131,12 +218,16 @@ template
 class TempEvents : public Events<D,E>
 {
 public:
-    // Constructors
     TempEvents();
     TempEvents(const TempEvents&);
     TempEvents(TempEvents&&);
 };
 ```
+
+### Member functions
+
+#### (Constructor)
+Equivalent to constructor of [Events](#events).
 
 # Functions
 
