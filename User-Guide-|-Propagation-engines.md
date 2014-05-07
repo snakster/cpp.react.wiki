@@ -7,7 +7,7 @@ Engine | Description
 [Subtree](User-Guide-%7C-Subtree-engine) | A hybrid approach between single-threaded Toposort and Pulsecount to balance overhead and parallel utilization.
 
 
-#### Choosing an engine
+#### Selecting an engine
 As a general guideline, if your graph consists of trivial operations only, parallelization is not worth it, so use `Toposort<sequential>`.
 
 If it mostly consists of expensive operations, use `Pulsecount<parallel>`.
