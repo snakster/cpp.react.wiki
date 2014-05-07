@@ -15,12 +15,36 @@ Contains various reactive operations to combine and convert signals and events.
   - [ChangedTo](#changedto)
 
 # Functions
+###### Synopsis
+``` C++
+namespace react
+{
+    // Iteratively combines signal value with values from event stream
+    Signal<D,S> Fold(V&& init, const Events<D,E>& events, F&& func);
 
+    // Transforms signal value for every received event
+    Signal<D,S> Iterate(V&& init, const Events<D,E>& trigger, F&& func);
+
+    // Hold the most recent event in a signal
+    Signal<D,T> Hold(V&& init, const Events<D,T>& events);
+
+    // Sets signal value to value of other signal when event is received
+    Signal<D,S> Snapshot(const Signal<D,S>& target, const Events<D,E>& trigger);
+
+    // Emits value changes of target signal
+    Events<D,S> Monitor(const Signal<D,S>& target);
+
+    // Emits value of target signal when event is received
+    Events<D,S> Pulse(const Signal<D,S>& target, const Events<D,E>& trigger);
+
+    // Emits token when target signal was changed
+    Events<D,EventToken> Changed(const Signal<D,S>& target);
+
+    // Emits token when target signal was changed to given value
+    Events<D,EventToken> ChangedTo(const Signal<D,S>& target, V&& value);
+}
+```
 #### Fold
-
-###### Description
-Computes signal value by iteratively combining the current value with values from an event stream.
-
 ###### Syntax
 ``` C++
 template
@@ -34,16 +58,12 @@ template
 Signal<D,S> Fold(V&& init, const Events<D,E>& events, F&& func);
 ```
 ###### Semantics
-Initially, the value `v` of the returned signal is set to `v = init`.
-Then, for every received event `e` in `events`, `v = func(v,e)`.
+Creates a signal with an initial value `v = init`.
+For every received event `e` in `events`, it is updated to `v = func(v,e)`.
 
 The signature of `func` should be equivalent to `S func(const S&, const E&)`.
 
 #### Iterate
-
-###### Description
-Computes signal value by transforming the current value for every received event.
-
 ###### Syntax
 ``` C++
 template
@@ -58,16 +78,12 @@ Signal<D,S> Iterate(V&& init, const Events<D,E>& trigger, F&& func);
 ```
 
 ###### Semantics
-Initially, the value `v` of the returned signal is set to `v = init`.
-Then, for every received event in `events`, `v = func(v)`.
+Creates a signal with an initial value `v = init`.
+For every received event in `events`, it is updated to `v = func(v)`.
 
 The signature of `func` should be equivalent to `S func(const S&)`.
 
 #### Hold
-
-###### Description
-Creates a signal that holds on to the most recent event.
-
 ###### Syntax
 ``` C++
 template
@@ -80,14 +96,10 @@ Signal<D,T> Hold(V&& init, const Events<D,T>& events);
 ```
 
 ###### Semantics
-Initially, the value `v` of the returned signal is set to `v = init`.
-Then, for received event values `e1, e2, ... eN` in `events`, `v = eN`.
+Creates a signal with an initial value `v = init`.
+For received event values `e1, e2, ... eN` in `events`, it is updated to `v = eN`.
 
 #### Snapshot
-
-###### Description
-Creates a signal which is set to current value of other signal whenever an event is received.
-
 ###### Syntax
 ``` C++
 template
@@ -100,14 +112,10 @@ Signal<D,S> Snapshot(const Signal<D,S>& target, const Events<D,E>& trigger);
 ```
 
 ###### Semantics
-The value `v` of the returned signal is set to `v = target.Value()`.
-This happens to set the initial value and when receiving an event from `trigger`.
+Creates a signal with value `v = target.Value()`.
+The value is set on construction and updated **only** when receiving an event from `trigger`.
 
 #### Monitor
-
-###### Description
-Creates an event stream that emits changed values of target signal.
-
 ###### Syntax
 ``` C++
 template
@@ -122,10 +130,6 @@ Events<D,S> Monitor(const Signal<D,S>& target);
 When `target` changes, emit the new value `e = target.Value()`.
 
 #### Pulse
-
-###### Description
-Creates an event stream that emits the current value of a given signal whenever an event is received. The values of the received events are irrelevant.
-
 ###### Syntax
 ``` C++
 template
@@ -138,13 +142,10 @@ Events<D,S> Pulse(const Signal<D,S>& target, const Events<D,E>& trigger);
 ```
 
 ###### Semantics
-When receiving an event from `trigger`, emit `e = target.Value()`.
+Creates an event stream that emits `target.Value()` when receiving an event from `trigger`
+The values of the received events are irrelevant.
 
 #### Changed
-
-###### Description
-Creates a token stream that emits when signal was changed.
-
 ###### Syntax:
 ``` C++
 template
@@ -156,13 +157,9 @@ Events<D,EventToken> Changed(const Signal<D,S>& target);
 ```
 
 ###### Semantics
-When `target` changes, emit a token event.
+Creates a token event stream that emits when `target` is changed.
 
 #### ChangedTo
-
-###### Description
-Creates a token stream that emits when signal was changed to given value.
-
 ###### Syntax
 ``` C++
 template
@@ -175,6 +172,5 @@ Events<D,EventToken> ChangedTo(const Signal<D,S>& target, V&& value);
 ```
 
 ###### Parameters
-When `target` changes to `value`, emit a token event.
-
+Creates a token event stream that emits when `target` is changed and `target.Value() == value`.
 `V` and `S` should be comparable with `==`.
