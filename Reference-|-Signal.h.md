@@ -5,7 +5,7 @@
 Contains the signal template classes and functions.
 
 * [Classes](classes)
-  - [Signal](#events)
+  - [Signal](#signal)
   - [VarSignal](#varsignal)
   - [TempSignal](#tempsignal)
 * [Functions](#functions)
@@ -75,8 +75,8 @@ namespace react
 ###### Syntax
 ``` C++
 Signal();                    // (1)
-Signal(const Events& other); // (2)
-Signal(Events&& other);      // (3)
+Signal(const Signal& other); // (2)
+Signal(Signal&& other);      // (3)
 ```
 ###### Semantics
 (1) Creates an invalid signal that is not linked to a signal node.
@@ -93,7 +93,7 @@ bool Equals(const Signal& other) const;
 ```
 
 ###### Semantics
-Returns true, if both `this` and `other` link to the same event node.
+Returns true, if both `this` and `other` link to the same signal node.
 This function is used to compare two signals, because `==` is used as a combination operator instead.
 
 #### IsValid
@@ -151,15 +151,43 @@ namespace react
         VarSignal(VarSignal&&);
 
         // Set new signal value
-        void Set(const S& newValue) const;
-        void Set(S&& newValue) const;
+        void Set(const S& newValue);
+        void Set(S&& newValue);
 
         // Operator version of Set
-        const VarSignal& operator<<=(const S& newValue) const;
-        const VarSignal& operator<<=(S&& newValue) const;
+        const VarSignal& operator<<=(const S& newValue);
+        const VarSignal& operator<<=(S&& newValue);
     };
 }
 ```
+
+### Member functions
+
+#### (Constructor)
+Analogously defined to constructor of [Signal](#signal).
+
+#### Set
+###### Syntax
+``` C++
+void Set(const S& newValue) const;
+void Set(S&& newValue) const;
+```
+
+###### Semantics
+Set the the signal value of the linked variable signal node to `newValue`. If the old value equals the new value, the call has no effect.
+
+Furthermore, if `Set` was called inside of a transaction function, it will return after the changed value has been set and change propagation is delayed until the transaction function returns.
+Otherwise, propagation starts immediately and `Set` blocks until it's done.
+
+#### Operator `<<`
+###### Syntax
+``` C++
+const VarSignal& operator<<=(const S& newValue);
+const VarSignal& operator<<=(S&& newValue);
+```
+
+###### Semantics
+Semantically equivalent to `Set`.
 
 ## TempSignal
 
@@ -187,6 +215,11 @@ namespace
     };
 }
 ```
+
+### Member functions
+
+#### (Constructor)
+Analogously defined to constructor of [Signal](#signal).
 
 # Functions
 
