@@ -4,7 +4,7 @@
 ### Summary
 Contains various reactive operations to combine and convert signals and events.
 
-* [Functions](functions)
+* [Functions](#functions)
   - [Fold](#fold)
   - [Iterate](#iterate)
   - [Hold](#hold)
