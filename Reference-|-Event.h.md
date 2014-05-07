@@ -52,30 +52,38 @@ class Events
 public:
     using ValueT = E;
 
+    // Constructor
     Events();
     Events(const Events&);
     Events(Events&&);
 
-    Events<D,E> Forward() const;
+    // Tests if two Events instances are equal
+    Equals(const Events& other) const
+        -> bool;
 
-    bool Equals(const Events& other) const;
+    // Tests if this instance is linked to a node
+    IsValid() const;
+        -> bool;
 
-    bool IsValid() const;
+    // Equivalent to react::Forward(*this)
+    Forward() const
+        -> Events<D,E>;
 
-    template <typename ... TValues>
-    TempEvents<D,E,/*unspecified*/>
-        Merge(const Events<D,TValues>& ... args) const;
+    // Equivalent to react::Merge(*this, args ...)
+    Merge(const Events<D,TValues>& ... args) const
+        -> TempEvents<D,E,/*unspecified*/>;
 
-    template <typename F>
-    TempEvents<D,E,/*unspecified*/>
-        Filter(F&& f) const;
+    // Equivalent to react::Filter(*this, f)
+    Filter(F&& f) const
+        -> TempEvents<D,E,/*unspecified*/>;
 
-    template <typename F>
-    TempEvents<D,T,/*unspecified*/>
-       Transform(F&& f) const;
+    // Equivalent to react::Transform(*this, f)
+    Transform(F&& f) const
+        -> TempEvents<D,T,/*unspecified*/>;
 
-    template <typename F>
-    Observer<D> Observe(F&& f) const;
+    // Equivalent to react::Observe(*this, f)
+    Observe(F&& f) const
+        -> Observer<D>;
 };
 ```
 ### Template parameters
@@ -104,9 +112,6 @@ Events(Events&& other);      // (3)
 As a result, `other` becomes invalid.
 
 #### Equals
-###### Description
-Compares two instances of `Event`.
-
 ###### Syntax
 ``` C++
 bool Equals(const Events& other) const;
@@ -129,8 +134,25 @@ bool IsValid() const;
 Returns true, if `this` links to an event node.
 
 #### Forward, Merge, Filter, Transform, Observe
-###### Description
-Member variants of the respective free functions in namespace `react`, using `*this` as the first argument.
+###### Syntax
+``` C++
+Events<D,E> Forward() const;
+
+template <typename ... TValues>
+TempEvents<D,E,/*unspecified*/> Merge(const Events<D,TValues>& ... args) const;
+
+template <typename F>
+TempEvents<D,E,/*unspecified*/> Filter(F&& f) const;
+
+template <typename F>
+TempEvents<D,T,/*unspecified*/> Transform(F&& f) const;
+
+template <typename F>
+Observer<D> Observe(F&& f) const;
+```
+
+###### Semantics
+Semantically equivalent to the respective free functions in namespace `react`.
 
 ## EventSource
 
