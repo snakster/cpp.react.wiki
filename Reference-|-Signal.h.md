@@ -4,7 +4,7 @@
 ### Summary
 Contains the signal template classes and functions.
 
-* [Classes](classes)
+* [Classes](#classes)
   - [Signal](#signal)
   - [VarSignal](#varsignal)
   - [TempSignal](#tempsignal)
