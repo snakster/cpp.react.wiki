@@ -10,7 +10,7 @@ Contains the event stream template classes and functions.
   - [Events](#events)
   - [EventSource](#eventsource)
   - [TempEvents](#tempevents)
-* [Functions](functions)
+* [Functions](#functions)
   - [MakeEventSource](#makeeventsource)
   - [Forward](#forward)
   - [Merge](#merge)
