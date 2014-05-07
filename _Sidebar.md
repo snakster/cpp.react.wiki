@@ -1,10 +1,9 @@
 User guide
 ==========
-* [Basics](Basics)
-* [Reactive types](Reactive-types)
-  - Signal
-  - Event
-* [Observers]()
+* [Basics](User-Guide-%7C-Basics)
+* [Signals](User-Guide-%7C-Signals)
+* [Events](User-Guide-%7C-Events)
+* [Observers](User-Guide-%7C-Observers)
 * [Reactive operations](Reactive-operations)
 * [Reactive objects](Reactive-objects)
 * [Transactions](Transactions)
