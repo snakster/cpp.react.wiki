@@ -2,9 +2,9 @@ The update propagation strategy is implemented by a propagation engine. This lib
 
 Engine | Description
 -------|------------
-[Toposort](User-Guide-%7C-Toposort) | Single-threaded propagation with minimum overhead. Also supports parallelism.
-[Pulsecount](User-Guide-%7C-Pulsecount) | Scalable parallel updating at the cost of additional overhead.
-[Subtree](User-Guide-%7C-Subtree) | A hybrid approach between single-threaded Toposort and Pulsecount to balance overhead and parallel utilization.
+[Toposort](User-Guide-%7C-Toposort-engine) | Single-threaded propagation with minimum overhead. Also supports parallelism.
+[Pulsecount](User-Guide-%7C-Pulsecount-engine) | Scalable parallel updating at the cost of additional overhead.
+[Subtree](User-Guide-%7C-Subtree-engine) | A hybrid approach between single-threaded Toposort and Pulsecount to balance overhead and parallel utilization.
 
 
 #### Choosing an engine
