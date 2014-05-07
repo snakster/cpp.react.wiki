@@ -58,32 +58,28 @@ public:
     Events(Events&&);
 
     // Tests if two Events instances are equal
-    Equals(const Events& other) const
-        -> bool;
+    bool Equals(const Events& other) const;
 
     // Tests if this instance is linked to a node
-    IsValid() const;
-        -> bool;
+    bool IsValid() const;
 
     // Equivalent to react::Forward(*this)
-    Forward() const
-        -> Events<D,E>;
+    Events<D,E> Forward() const;
 
     // Equivalent to react::Merge(*this, args ...)
-    Merge(const Events<D,TValues>& ... args) const
-        -> TempEvents<D,E,/*unspecified*/>;
+    TempEvents<D,E,/*unspecified*/>
+        Merge(const Events<D,TValues>& ... args) const;
 
     // Equivalent to react::Filter(*this, f)
-    Filter(F&& f) const
-        -> TempEvents<D,E,/*unspecified*/>;
+    TempEvents<D,E,/*unspecified*/>
+        Filter(F&& f) const;
 
     // Equivalent to react::Transform(*this, f)
-    Transform(F&& f) const
-        -> TempEvents<D,T,/*unspecified*/>;
+    TempEvents<D,T,/*unspecified*/>
+        Transform(F&& f) const;
 
     // Equivalent to react::Observe(*this, f)
-    Observe(F&& f) const
-        -> Observer<D>;
+    Observer<D> Observe(F&& f) const;
 };
 ```
 ### Template parameters
