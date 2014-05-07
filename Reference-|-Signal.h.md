@@ -179,7 +179,7 @@ Set the the signal value of the linked variable signal node to `newValue`. If th
 Furthermore, if `Set` was called inside of a transaction function, it will return after the changed value has been set and change propagation is delayed until the transaction function returns.
 Otherwise, propagation starts immediately and `Set` blocks until it's done.
 
-#### Operator `<<`
+#### Operator `<<=`
 ###### Syntax
 ``` C++
 const VarSignal& operator<<=(const S& newValue);
