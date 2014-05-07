@@ -190,7 +190,7 @@ namespace react
 ### Member functions
 
 #### (Constructor)
-Equivalent to constructor of [Events](#events).
+Analogously defined to constructor of [Events](#events).
 
 #### Emit
 ###### Syntax
@@ -250,7 +250,7 @@ namespace react
 ### Member functions
 
 #### (Constructor)
-Equivalent to constructor of [Events](#events).
+Analogously defined to constructor of [Events](#events).
 
 # Functions
 
