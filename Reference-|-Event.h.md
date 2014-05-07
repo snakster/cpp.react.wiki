@@ -4,7 +4,7 @@
 ### Summary
 Contains the event stream template classes and functions.
 
-* [Enumerations](enumerations)
+* [Constants](#constants)
   - [EventToken](#eventtoken)
 * [Classes](classes)
   - [Events](#events)
@@ -19,7 +19,7 @@ Contains the event stream template classes and functions.
   - [Flatten](#flatten)
   - [Observe](#observe)
 
-# Enum classes
+# Constants
 
 ## EventToken
 
