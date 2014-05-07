@@ -376,21 +376,19 @@ template
     typename E,
     typename F
 >
-Observer<D> Observe(const Events<D,E>& subject, F&& func);
+Observer<D> Observe(const Events<D,E>& subject, F&& func);          //(1)
 
 template
 <
     typename D,
     typename F
 >
-Observer<D> Observe(const Events<D,EventToken>& subject, F&& func);
+Observer<D> Observe(const Events<D,EventToken>& subject, F&& func); //(2)
 ```
 
 ###### Semantics
-_If `E` is not `EventToken`_: <br />
-For every event `e` in `subject`, `func(e)` is called.
+(1) For every event `e` in `subject`, `func(e)` is called.
 The signature of `func` should be equivalent to `void func(E)`.
 
-_Otherwise:_ <br />
-For every event in `subject`, `func()` is called.
+(2) For every event in `subject`, `func()` is called.
 The signature of `func` should be equivalent to `void func(void)`.
