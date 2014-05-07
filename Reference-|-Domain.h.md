@@ -48,7 +48,7 @@ namespace react
         // Equivalent to react::MakeVar<D>(value)
         static VarSignalT<S> MakeVar(V&& value);
 
-        // Equivalent to react::MakeSignal<D>(args ...)
+        // Equivalent to react::MakeSignal<D>(func, args ...)
         static TempSignal<D,S,/*unspecified*/>
             MakeSignal(F&& func, const SignalT<TArgs>& ... args);
 
