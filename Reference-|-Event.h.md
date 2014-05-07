@@ -171,8 +171,6 @@ public:
 
     void Emit(const E& e) const;
     void Emit(E&& e) const;
-
-    template <class = enable_if<is_same<E,EventToken>::value>::type>
     void Emit() const;
 
     const EventSource& operator<<(const E& e) const;
