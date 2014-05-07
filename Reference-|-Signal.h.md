@@ -350,27 +350,27 @@ namespace react
     // <TempSignal> BIN_OP <TempSignal>
     TempSignal<D,S,/*unspecified*/>
         BIN_OP(TempSignal<D,TLeftVal,/*unspecified*/>&& lhs,
-                           TempSignal<D,TRightVal,/*unspecified*/>&& rhs);
+               TempSignal<D,TRightVal,/*unspecified*/>&& rhs);
 
     // <TempSignal> BIN_OP <Signal>
     TempSignal<D,S,/*unspecified*/>
         BIN_OP(TempSignal<D,TLeftVal,/*unspecified*/>&& lhs,
-                           const TRightSignal& rhs);
+               const TRightSignal& rhs);
 
     // <Signal> BIN_OP <TempSignal>
     TempSignal<D,S,/*unspecified*/>
         BIN_OP(const TLeftSignal& lhs,
-                           TempSignal<D,TRightVal,/*unspecified*/>&& rhs)
+               TempSignal<D,TRightVal,/*unspecified*/>&& rhs)
 
     // <TempSignal> BIN_OP <NonSignal>
     TempSignal<D,S,/*unspecified*/>
         BIN_OP(TempSignal<D,TLeftVal,/*unspecified*/>&& lhs,
-                           TRightVal&& rhs);
+               TRightVal&& rhs);
 
     // <NonSignal> BIN_OP <TempSignal>
     TempSignal<D,S,/*unspecified*/>
         BIN_OP(TLeftVal&& lhs,
-                           TempSignal<D,TRightVal,/*unspecified*/>&& rhs);
+               TempSignal<D,TRightVal,/*unspecified*/>&& rhs);
 }
     
 ```
