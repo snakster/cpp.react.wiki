@@ -22,7 +22,7 @@ namespace react
     // Iteratively combines signal value with values from event stream
     Signal<D,S> Fold(V&& init, const Events<D,E>& events, F&& func);
 
-    // Transforms signal value for every received event
+    //Iteratively Transforms signal value for every received event
     Signal<D,S> Iterate(V&& init, const Events<D,E>& trigger, F&& func);
 
     // Hold the most recent event in a signal
