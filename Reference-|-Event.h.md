@@ -124,16 +124,13 @@ Returns true, if both `this` and `other` link to the same event node.
 Since some reactive types use `==` as a combination operator, this function is used for unambiguous comparison.
 
 #### IsValid
-###### Description
-Indicates whether this instance is a valid proxy.
-
 ###### Syntax
 ``` C++
 bool IsValid() const;
 ```
 
 ###### Semantics
-Returns true, if `this` links to an event node.
+Returns true, if `this` is linked to an event node.
 
 #### Forward, Merge, Filter, Transform, Observe
 ###### Syntax
