@@ -376,14 +376,14 @@ template
     typename E,
     typename F
 >
-Observer<D> Observe(const Events<D,E>& subject, F&& func);          //(1)
+Observer<D> Observe(const Events<D,E>& subject, F&& func);          // (1)
 
 template
 <
     typename D,
     typename F
 >
-Observer<D> Observe(const Events<D,EventToken>& subject, F&& func); //(2)
+Observer<D> Observe(const Events<D,EventToken>& subject, F&& func); // (2)
 ```
 
 ###### Semantics
