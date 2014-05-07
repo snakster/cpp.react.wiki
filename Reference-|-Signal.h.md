@@ -320,13 +320,13 @@ namespace react
     //      Logical:        !
     //
 
-    // op <Signal>
+    // OP <Signal>
     TempSignal<D,S,/*unspecified*/>
-        operator ## op(const TSignal& arg)
+        OP(const TSignal& arg)
 
-    // op <TempSignal>
+    // OP <TempSignal>
     TempSignal<D,S,/*unspecified*/>
-        operator ## op(TempSignal<D,TVal,/*unspecified*/>&& arg);
+        OP(TempSignal<D,TVal,/*unspecified*/>&& arg);
 
     //
     // Overloaded binary operators
@@ -335,38 +335,42 @@ namespace react
     //      Logical:        &&  ||
     //
 
-    // <Signal> bin_op <Signal>
+    // <Signal> BIN_OP <Signal>
     TempSignal<D,S,/*unspecified*/>
-        operator ## bin_op(const TLeftSignal& lhs, const TRightSignal& rhs)
+        BIN_OP(const TLeftSignal& lhs, const TRightSignal& rhs)
 
-    // <Signal> bin_op <NonSignal>
+    // <Signal> BIN_OP <NonSignal>
     TempSignal<D,S,/*unspecified*/>
-        operator ## bin_op(const TLeftSignal& lhs, TRightVal&& rhs);
+        BIN_OP(const TLeftSignal& lhs, TRightVal&& rhs);
 
-    // <NonSignal> bin_op <Signal>
+    // <NonSignal> BIN_OP <Signal>
     TempSignal<D,S,/*unspecified*/>
-        operator ## bin_op(TLeftVal&& lhs, const TRightSignal& rhs);
+        BIN_OP(TLeftVal&& lhs, const TRightSignal& rhs);
 
-    // <TempSignal> bin_op <TempSignal>
+    // <TempSignal> BIN_OP <TempSignal>
     TempSignal<D,S,/*unspecified*/>
-        operator ## bin_op(TempSignal<D,TLeftVal,/*unspecified*/>&& lhs,
-                       TempSignal<D,TRightVal,/*unspecified*/>&& rhs);
+        BIN_OP(TempSignal<D,TLeftVal,/*unspecified*/>&& lhs,
+                           TempSignal<D,TRightVal,/*unspecified*/>&& rhs);
 
-    // <TempSignal> bin_op <Signal>
+    // <TempSignal> BIN_OP <Signal>
     TempSignal<D,S,/*unspecified*/>
-        operator ## bin_op(TempSignal<D,TLeftVal,/*unspecified*/>&& lhs, const TRightSignal& rhs);
+        BIN_OP(TempSignal<D,TLeftVal,/*unspecified*/>&& lhs,
+                           const TRightSignal& rhs);
 
-    // <Signal> bin_op <TempSignal>
+    // <Signal> BIN_OP <TempSignal>
     TempSignal<D,S,/*unspecified*/>
-        operator ## bin_op(const TLeftSignal& lhs, TempSignal<D,TRightVal,/*unspecified*/>&& rhs)
+        BIN_OP(const TLeftSignal& lhs,
+                           TempSignal<D,TRightVal,/*unspecified*/>&& rhs)
 
-    // <TempSignal> bin_op <NonSignal>
+    // <TempSignal> BIN_OP <NonSignal>
     TempSignal<D,S,/*unspecified*/>
-        operator ## bin_op(TempSignal<D,TLeftVal,/*unspecified*/>&& lhs, TRightVal&& rhs);
+        BIN_OP(TempSignal<D,TLeftVal,/*unspecified*/>&& lhs,
+                           TRightVal&& rhs);
 
-    // <NonSignal> bin_op <TempSignal>
+    // <NonSignal> BIN_OP <TempSignal>
     TempSignal<D,S,/*unspecified*/>
-        operator ## bin_op(TLeftVal&& lhs, TempSignal<D,TRightVal,/*unspecified*/>&& rhs);
+        BIN_OP(TLeftVal&& lhs,
+                           TempSignal<D,TRightVal,/*unspecified*/>&& rhs);
 }
     
 ```
