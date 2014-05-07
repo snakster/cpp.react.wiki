@@ -13,6 +13,7 @@ Contains the signal template classes and functions.
   - [MakeSignal](#makesignal)
   - [Flatten](#flatten)
   - [Observe](#observe)
+* [Operators](#operators)
 
 # Classes
 
@@ -305,3 +306,67 @@ Observer<D> Observe(const Signal<D,S>& subject, F&& func);
 ###### Semantics
 When the signal value `s` of `subject` changes, `func(s)` is called.
 The signature of `func` should be equivalent to `void func(S)`.
+
+# Operators
+
+###### Synopsis
+``` C++
+namespace react
+{
+    //
+    // Overloaded unary operators
+    //      Arithmetic:     +   -   ++  --
+    //      Bitwise:        ~
+    //      Logical:        !
+    //
+
+    // op <Signal>
+    TempSignal<D,S,/*unspecified*/>
+        operator ## op(const TSignal& arg)
+
+    // op <TempSignal>
+    TempSignal<D,S,/*unspecified*/>
+        operator ## op(TempSignal<D,TVal,/*unspecified*/>&& arg);
+
+    //
+    // Overloaded binary operators
+    //      Arithmetic:     +   -   *   /   %
+    //      Comparison:     ==  !=  <   <=  >   >=
+    //      Logical:        &&  ||
+    //
+
+    // <Signal> bin_op <Signal>
+    TempSignal<D,S,/*unspecified*/>
+        operator ## bin_op(const TLeftSignal& lhs, const TRightSignal& rhs)
+
+    // <Signal> bin_op <NonSignal>
+    TempSignal<D,S,/*unspecified*/>
+        operator ## bin_op(const TLeftSignal& lhs, TRightVal&& rhs);
+
+    // <NonSignal> bin_op <Signal>
+    TempSignal<D,S,/*unspecified*/>
+        operator ## bin_op(TLeftVal&& lhs, const TRightSignal& rhs);
+
+    // <TempSignal> bin_op <TempSignal>
+    TempSignal<D,S,/*unspecified*/>
+        operator ## bin_op(TempSignal<D,TLeftVal,/*unspecified*/>&& lhs,
+                       TempSignal<D,TRightVal,/*unspecified*/>&& rhs);
+
+    // <TempSignal> bin_op <Signal>
+    TempSignal<D,S,/*unspecified*/>
+        operator ## bin_op(TempSignal<D,TLeftVal,/*unspecified*/>&& lhs, const TRightSignal& rhs);
+
+    // <Signal> bin_op <TempSignal>
+    TempSignal<D,S,/*unspecified*/>
+        operator ## bin_op(const TLeftSignal& lhs, TempSignal<D,TRightVal,/*unspecified*/>&& rhs)
+
+    // <TempSignal> bin_op <NonSignal>
+    TempSignal<D,S,/*unspecified*/>
+        operator ## bin_op(TempSignal<D,TLeftVal,/*unspecified*/>&& lhs, TRightVal&& rhs);
+
+    // <NonSignal> bin_op <TempSignal>
+    TempSignal<D,S,/*unspecified*/>
+        operator ## bin_op(TLeftVal&& lhs, TempSignal<D,TRightVal,/*unspecified*/>&& rhs);
+}
+    
+```
