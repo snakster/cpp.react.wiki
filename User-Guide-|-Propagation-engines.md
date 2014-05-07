@@ -8,4 +8,8 @@ Engine | Description
 
 
 #### Choosing an engine
-As a general guideline, if your graph consists only of trivial operations only, parallelization is not worth it, so use `Toposort<sequential>`. If it mostly consists of expensive operations, use `Pulsecount<parallel>`. If it contains some expensive operations but mostly trivial nodes, use `Subtree<parallel>`.
+As a general guideline, if your graph consists of trivial operations only, parallelization is not worth it, so use `Toposort<sequential>`.
+
+If it mostly consists of expensive operations, use `Pulsecount<parallel>`.
+
+If it contains some expensive operations but mostly trivial nodes, use `Subtree<parallel>`.
