@@ -7,7 +7,7 @@ User guide
 * [Reactive operations](Reactive-operations)
 * [Reactive objects](Reactive-objects)
 * [Transactions](Transactions)
-* [Propagation engines](Propagation-engines)
+* [Propagation engines](User-Guide-%7C-Propagation-engines)
   - [Toposort](Toposort-engine)
   - [Pulsecount](Pulsecount-engine)
   - [Subtree](Subtree-engine)
