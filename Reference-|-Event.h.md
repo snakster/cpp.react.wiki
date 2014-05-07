@@ -194,8 +194,8 @@ Operator equivalent of `Emit`.
 
 ###### Syntax
 ``` C++
-    const EventSource& operator<<(const E& e) const;
-    const EventSource& operator<<(E&& e) const;
+const EventSource& operator<<(const E& e) const;
+const EventSource& operator<<(E&& e) const;
 ```
 
 ###### Semantics
