@@ -8,9 +8,9 @@ User guide
 * [Reactive objects](Reactive-objects)
 * [Transactions](Transactions)
 * [Propagation engines](User-Guide-%7C-Propagation-engines)
-  - [Toposort](Toposort-engine)
-  - [Pulsecount](Pulsecount-engine)
-  - [Subtree](Subtree-engine)
+  - [Toposort](User-Guide-%7C-Toposort-engine)
+  - [Pulsecount](User-Guide-%7C-Pulsecount-engine)
+  - [Subtree](User-Guide-%7C-Subtree-engine)
 
 Reference
 =========
