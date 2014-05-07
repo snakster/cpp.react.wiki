@@ -402,13 +402,17 @@ namespace react
 {
     // Merge
     TempEvents<D,E,/*unspecified*/>
-        operator|(const TLeftEvents& lhs, const TRightEvents& rhs);
+        operator|(const TLeftEvents& lhs,
+                  const TRightEvents& rhs);
     TempEvents<D,E,/*unspecified*/>
-        operator|(TempEvents<D,TLeftVal,/*unspecified*/>&& lhs, TempEvents<D,TRightVal,/*unspecified*/>&& rhs);
+        operator|(TempEvents<D,TLeftVal,/*unspecified*/>&& lhs,
+                  TempEvents<D,TRightVal,/*unspecified*/>&& rhs);
     TempEvents<D,E,/*unspecified*/>
-        operator|(TempEvents<D,TLeftVal,/*unspecified*/>&& lhs, const TRightEvents& rhs);
+        operator|(TempEvents<D,TLeftVal,/*unspecified*/>&& lhs,
+                  const TRightEvents& rhs);
     TempEvents<D,E,/*unspecified*/>
-        operator|(const TLeftEvents& lhs, TempEvents<D,TRightVal,/*unspecified*/>&& rhs);
+        operator|(const TLeftEvents& lhs,
+                  TempEvents<D,TRightVal,/*unspecified*/>&& rhs);
 
     // Filter
     TempEvents<D,E,/*unspecified*/>
