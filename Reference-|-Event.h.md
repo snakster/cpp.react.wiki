@@ -24,7 +24,7 @@ Contains the event stream template classes and functions.
 ## EventToken
 
 ###### Description
-This class is used as value type of token event streams, which emit events without any value other than the fact that they occured.
+This class is used as value type of token event streams, which emit events without any value other than the fact that they occurred.
 
 ###### Definition
 ``` C++
@@ -165,14 +165,17 @@ template
 class EventSource : public Events<D,E>
 {
 public:
+    // Constructor
     EventSource();
     EventSource(const EventSource&);
     EventSource(EventSource&&);
 
+    // Emits an event
     void Emit(const E& e) const;
     void Emit(E&& e) const;
     void Emit() const;
 
+    // Operator version of `Emit`
     const EventSource& operator<<(const E& e) const;
     const EventSource& operator<<(E&& e) const;
 };
@@ -184,9 +187,6 @@ public:
 Equivalent to constructor of [Events](#events).
 
 #### Emit
-###### Description
-Emits an event.
-
 ###### Syntax
 ``` C++
 void Emit(const E& e) const;    // (1)
@@ -200,14 +200,11 @@ void Emit() const;              // (3)
 Adds `e` to the queue of outgoing events of the linked event source node.
 
 If `Emit` was called inside of a transaction function, it will return after the event has been queued and propagation is delayed until the transaction function returns.
-Otherwise, propagation starts immedately and `Emit` blocks until it's done.
+Otherwise, propagation starts immediately and `Emit` blocks until it's done.
 
 (1) takes an event value argument; (2) allows to omit that for event token streams, where the emitted value is always `token`.
 
 #### Operator `<<`
-###### Description
-Operator equivalent of `Emit`.
-
 ###### Syntax
 ``` C++
 const EventSource& operator<<(const E& e) const;
@@ -221,7 +218,7 @@ Semantically equivalent to `Emit`. In particular, chaining multiple events in a 
 
 ###### Description
 This class exposes additional type information of the linked node, which enables r-value based node merging at compile time.
-`TempEvents` is usually not used as an l-value type, but instead implictly converted to `Events`.
+`TempEvents` is usually not used as an l-value type, but instead implicitly converted to `Events`.
 
 ###### Synopsis
 ``` C++
