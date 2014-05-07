@@ -18,6 +18,10 @@ Contains the event stream template classes and functions.
   - [Transform](#transform)
   - [Flatten](#flatten)
   - [Observe](#observe)
+* [Operators](#operators)
+  - [`|`]()
+  - [`&`]()
+  - [`->*`]()
 
 # Constants
 
@@ -389,3 +393,29 @@ The signature of `func` should be equivalent to `void func(E)`.
 
 (2) For every event in `subject`, `func()` is called.
 The signature of `func` should be equivalent to `void func(void)`.
+
+# Operators
+
+###### Synopsis
+``` C++
+namespace react
+{
+    // Merge
+    TempEvents<D,E,/*unspecified*/>
+        operator|(const TLeftEvents& lhs, const TRightEvents& rhs);
+    TempEvents<D,E,/*unspecified*/>
+        operator|(TempEvents<D,TLeftVal,/*unspecified*/>&& lhs, TempEvents<D,TRightVal,/*unspecified*/>&& rhs);
+    TempEvents<D,E,/*unspecified*/>
+        operator|(TempEvents<D,TLeftVal,/*unspecified*/>&& lhs, const TRightEvents& rhs);
+    TempEvents<D,E,/*unspecified*/>
+        operator|(const TLeftEvents& lhs, TempEvents<D,TRightVal,/*unspecified*/>&& rhs);
+
+    // Filter
+    TempEvents<D,E,/*unspecified*/>
+        operator&(TEvents&& src, F&& filter);
+
+    // Transform
+    TempEvents<D,E,/*unspecified*/>
+        operator->*(TEvents&& src, F&& func);
+}
+```
