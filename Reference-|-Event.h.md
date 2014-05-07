@@ -90,7 +90,7 @@ public:
 <table>
 <tr>
 <td>E</td>
-<td>Event value type. Aliased as member type <code>ValueT</code>. If this parameter is omitted, `EventToken` is used as the default.</td>
+<td>Event value type. Aliased as member type <code>ValueT</code>. If this parameter is omitted, <code>EventToken</code> is used as the default.</td>
 </tr>
 </table>
 
