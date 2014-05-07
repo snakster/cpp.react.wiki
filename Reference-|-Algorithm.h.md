@@ -4,6 +4,16 @@
 ### Summary
 Contains various reactive operations to combine and convert signals and events.
 
+* [Functions](functions)
+  - [Fold](#fold)
+  - [Iterate](#iterate)
+  - [Hold](#hold)
+  - [Snapshot](#snapshot)
+  - [Monitor](#monitor)
+  - [Pulse](#pulse)
+  - [Changed](#changed)
+  - [ChangedTo](#changedto)
+
 # Functions
 
 #### Fold
