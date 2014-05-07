@@ -239,14 +239,17 @@ Creates a new event source.
 ###### Syntax
 ``` C++
 template <typename D, typename E>
-EventSource<D,E> MakeEventSource();
+EventSource<D,E> MakeEventSource();             // (1)
 
 template <typename D>
-EventSource<D,EventToken> MakeEventSource();
+EventSource<D,EventToken> MakeEventSource();    // (2)
 ```
 
 ###### Semantics
-TODO
+Creates a new event source node and links it to the returned `EventSource` instance.
+
+For (1), the event value type `E` has to be specified explicitly.
+If it's omitted, (2) will create an event token source.
 
 #### Merge
 
