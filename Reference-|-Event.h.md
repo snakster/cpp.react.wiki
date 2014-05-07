@@ -212,7 +212,7 @@ Adds `e` to the queue of outgoing events of the linked event source node.
 If `Emit` was called inside of a transaction function, it will return after the event has been queued and propagation is delayed until the transaction function returns.
 Otherwise, propagation starts immediately and `Emit` blocks until it's done.
 
-(1) takes an event value argument; (2) allows to omit that for event token streams, where the emitted value is always `token`.
+(1) and (2) take an event value argument; (3) allows to omit that for event token streams, where the emitted value is always `token`.
 
 #### Operator `<<`
 ###### Syntax
