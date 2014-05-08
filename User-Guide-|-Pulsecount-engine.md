@@ -5,32 +5,18 @@
   - [Update policies](#update-policies)
   - [Issues](#issues)
 
-Motivation
-==========
-
+# Motivation
 The _Pulsecount_ engine supports parallel updating and aims to maximize utilization. Unlike parallel toposort, it allows independent progress in unrelated regions of the graph, at the cost of additional synchronization overhead. 
 
-Usage
-=====
+# Usage
+The basic class template is `ToposortEngine`. The following modes are supported:
 
-### Synopsis
-``` C++
-#include "react/engine/PulsecountEngine.h"
-```
-``` C++
-namespace react
-{
-	// Multi-threaded parallel updating
-	class PulsecountEngine<parallel>;
+Mode tag            | Parallel updating | Concurrent input  | Concurrent turns
+:-------------------|:------------------|:------------------|:--------------
+parallel            | Yes               | No                | No
+parallel_queue      | Yes               | Yes               | No
 
-	// Queuing of input from multiple threads
-	class PulsecountEngine<parallel_queue>;
-}
-```
-
-Details
-=======
-
+# Details
 ## Concept
 The graph is traversed in parallel by forking on multiple outgoing edges and joining on multiple incoming edges.
 
