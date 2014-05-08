@@ -23,6 +23,6 @@ Reference
 * [Signal.h](Reference-%7C-Signal.h)
 * [TypeTraits.h](Reference-%7C-TypeTraits.h)
 * engine/
-  - [Pulsecount.h](Reference-%7C-PulsecountEngine.h)
-  - [Subtree.h](Reference-%7C-SubtreeEngine.h)
+  - [PulsecountEngine.h](Reference-%7C-PulsecountEngine.h)
+  - [SubtreeEngine.h](Reference-%7C-SubtreeEngine.h)
   - [ToposortEngine.h](Reference-%7C-ToposortEngine.h)
