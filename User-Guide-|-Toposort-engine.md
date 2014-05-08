@@ -6,35 +6,21 @@
   - [Parallel algorithm](#sequential-algorithm)
   - [Issues](#issues)
 
-Motivation
-==========
-
+# Motivation
 Toposort is the strategy used by many reactive programming implementations to ensure that no node is updated before any successors that would be updated in the same turn. It is the primary (and only) engine for single-threaded updating, but supports parallel updates as well.
 
-Usage
-=====
+# Usage
+The basic class template is `ToposortEngine`. The following modes are supported:
 
-### Synopsis
-``` C++
-#include "react/engine/ToposortEngine.h"
-```
-``` C++
-namespace react
-{
-	// Single-threaded sequential updating
-	class ToposortEngine<sequential>;
+Mode tag            | Parallel updating | Concurrent input  | Concurrent turns
+:-------------------|:------------------|:------------------|:--------------
+sequential          | No                | No                | No
+sequential_queue    | No                | Yes               | No
+parallel            | Yes               | No                | No
+parallel_queue      | Yes               | Yes               | No
+parallel_pipeline   | Yes               | Yes               | Yes
 
-	// Multi-threaded parallel updating
-	class ToposortEngine<parallel>;
 
-	// Queuing of input from multiple threads
-	class ToposortEngine<sequential_queue>;
-	class ToposortEngine<parallel_queue>;
-
-	// Pipelining of input from multiple threads (experimental)
-	class ToposortEngine<parallel_pipeline>;
-}
-```
 Details
 =======
 
