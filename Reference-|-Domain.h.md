@@ -4,8 +4,6 @@
 ### Summary
 Contains the base class for reactive domains and the macro to define them.
 
-* [Constants](#constants)
-  - [DomainBase](#domainbase)
 * [Classes](#classes)
   - [DomainBase](#domainbase)
 * [Macros](#macros)
