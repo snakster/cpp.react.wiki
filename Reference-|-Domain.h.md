@@ -4,6 +4,8 @@
 ### Summary
 Contains the base class for reactive domains and the macro to define them.
 
+* [Constants](#constants)
+  - [DomainBase](#domainbase)
 * [Classes](#classes)
   - [DomainBase](#domainbase)
 * [Macros](#macros)
@@ -15,6 +17,7 @@ Contains the base class for reactive domains and the macro to define them.
 
 ###### Description
 This class contains the functionality for domains defined with `REACTIVE_DOMAIN`.
+A domain cannot be instantiated. It is used to group domain-specific type aliases and static functions.
 
 ###### Synopsis
 ``` C++
@@ -24,7 +27,9 @@ namespace react
     class DomainBase
     {
     public:
-        // Aliases for reactives of this domain
+        DomainBase() = delete;
+
+        // Type aliases for this domain
         template <typename S>
         using SignalT = Signal<D,S>;
 
@@ -41,7 +46,7 @@ namespace react
 
         using ReactiveLoopT = ReactiveLoop<D>;
 
-        // DoTransaction
+        // Run given function in transaction mode
         static void DoTransaction(F&& func);
         static void DoTransaction(TurnFlagsT flags, F&& func);
 
@@ -60,6 +65,46 @@ namespace react
     };
 }
 ```
+
+### Member functions
+
+#### (Constructor)
+###### Syntax
+``` C++
+DomainBase() = delete;
+```
+
+###### Semantics
+Deleted default constructor to prevent instantiation.
+
+#### DoTransaction
+###### Syntax
+``` C++
+template <typename F>
+static void DoTransaction(F&& func);                    // (1)
+
+template <typename F>
+static void DoTransaction(TurnFlagsT flags, F&& func);  // (2)
+```
+
+###### Semantics
+Runs `func` in transaction mode. During transaction mode, all reactive inputs are collected and propagated in a single turn after `func` returns.
+
+The purpose of this is
+* to ensure consistency, if there exist certain invariants between reactive inputs;
+* to avoid redundant re-calculations;
+* to avoid the overhead of additional turns.
+
+(1) uses the default turn flags for the transaction. (2) allows to set flags explicitly.
+
+#### MakeVar, MakeSignal, MakeEventSource
+###### Syntax
+``` C++
+TODO
+```
+
+###### Semantics
+TODO
 
 # Macros
 
