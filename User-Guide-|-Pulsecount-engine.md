@@ -9,7 +9,7 @@
 The _Pulsecount_ engine supports parallel updating and aims to maximize utilization. Unlike parallel toposort, it allows independent progress in unrelated regions of the graph, at the cost of additional synchronization overhead. 
 
 # Usage
-The basic class template is `PulsecountEngine`. The following modes are supported:
+The basic class template is `PulsecountEngine<mode_tag>`. The following modes are supported:
 
 Mode tag            | Parallel updating | Concurrent input  | Concurrent turns
 :-------------------|:------------------|:------------------|:--------------
