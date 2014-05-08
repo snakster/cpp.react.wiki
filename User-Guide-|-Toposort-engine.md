@@ -10,7 +10,7 @@
 Toposort is the strategy used by many reactive programming implementations to ensure that no node is updated before any successors that would be updated in the same turn. It is the primary (and only) engine for single-threaded updating, but supports parallel updates as well.
 
 # Usage
-The basic class template is `ToposortEngine`. The following modes are supported:
+The basic class template is `ToposortEngine<mode_tag>`. The following modes are supported:
 
 Mode tag            | Parallel updating | Concurrent input  | Concurrent turns
 :-------------------|:------------------|:------------------|:--------------
