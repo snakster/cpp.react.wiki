@@ -2,7 +2,7 @@ We'll kick off the user guide with a couple of motivating examples.
 
 ## Problem A
 Here's a simple class with three member variables:
-```
+``` C++
 class Shape
 {
 public:
@@ -17,7 +17,7 @@ We always want `Size` to be set to `Width * Height` and assume that `Width` and 
 ### Solution 1
 Make size a function of width and height.
 
-```
+``` C++
 class Shape
 {
 public:
@@ -33,13 +33,13 @@ We don't want to repeat on every access, but rather re-calculate it once after w
 ### Solution 2
 Hardcoded, manual change propagation:
 
-```
+``` C++
 class Shape
 {
 public:
-    int Width() const	{ return width_; }
-    int Height() const	{ return height_; }
-    int Size() const	{ return size_; }
+    int Width() const   { return width_; }
+    int Height() const  { return height_; }
+    int Size() const    { return size_; }
 
     void SetWidth(int v)
     {
@@ -49,7 +49,7 @@ public:
         width_ = v;
         updateSize(); 
     }
-	
+    
     void SetHeight(int v)
     {
         if (height_ == v)
@@ -60,7 +60,7 @@ public:
     }
 
 private:
-    void updateSize() 	{ size_ = width_ * height_; }
+    void updateSize()   { size_ = width_ * height_; }
 
     int width_  = 0;
     int height_ = 0;
@@ -79,15 +79,15 @@ More importantly, it's not an option, if the dependent values are not known yet 
 ### Solution 3
 Hardcoded, manual change propagation and callbacks:
 
-```
+``` C++
 class Shape
 {
 public:
     using CallbackT = std::function<void(int)>;
 
-    int Width() const	{ return width_; }
-    int Height() const	{ return height_; }
-    int Size() const	{ return size_; }
+    int Width() const   { return width_; }
+    int Height() const  { return height_; }
+    int Size() const    { return size_; }
 
     void SetWidth(int v)
     {
@@ -113,16 +113,19 @@ public:
     }
 
 private:
-	void updateSize()
+    void updateSize()
     {
+        auto oldSize = size_;
         size_ = width_ * height_;
-        notifySizeChangeCallbacks();
+        
+        if (oldSize != size_)
+            notifySizeChangeCallbacks();
     }
 
     void notifySizeChangeCallbacks()
     {
         for (const auto& f : sizeChangeCallbacks_)
-            f(width_);
+            f(size_);
     }
 
     int width_  = 0;
@@ -144,7 +147,7 @@ If we wanted to support callbacks for changes of width and height, we would have
 
 ### Solution 4
 Using `react::Signal`:
-```
+``` C++
 #include "react/Domain.h"
 #include "react/Signal.h"
 #include "react/Observer.h"
@@ -170,3 +173,6 @@ void clientFunc(Shape& myShape)
 }
 ```
 That's much simpler. Because they are signals, `Width` and `Height` are already observable, too.
+
+Reactives are grouped by domain. This allows to have multiple, independent internal dependency graphs which different propagation strategies.
+`ReactiveObject<D>` is a helper class to define type aliases and wrapper functions for the current domain, so we can use `SignalT<int>` instead of `Signal<D,int>` etc.
