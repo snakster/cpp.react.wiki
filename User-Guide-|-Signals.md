@@ -18,7 +18,7 @@ public:
 ```
 We want to get its size (`width * height`).
 
-### Solution 1: Simple function)
+### Solution 1: A simple function
 A member function is added to `Shape` to calculate its size:
 ``` C++
 int Size() const { return Width * Height; }
