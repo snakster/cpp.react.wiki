@@ -116,10 +116,10 @@ private:
         size_ = width_ * height_;
         
         if (oldSize != size_)
-            notifySizeChangeCallbacks();
+            notifySizeCallbacks();
     }
 
-    void notifyHeightCallbacks()
+    void notifySizeCallbacks()
     {
         for (const auto& f : sizeCallbacks_)
             f(size_);
