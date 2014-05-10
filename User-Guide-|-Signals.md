@@ -18,7 +18,7 @@ public:
 ```
 We want to get its size (`width * height`).
 
-### Solution 1: A simple function
+### Solution 1 - A simple function
 A member function is added to `Shape` to calculate its size:
 ``` C++
 int Size() const { return Width * Height; }
@@ -27,7 +27,7 @@ This gets the job done, but whenever `Size()` is called, the calculation is repe
 With this simple example that's fine, but let's assume calculating size is an expensive operation.
 We rather want to re-calculate it once after width or height have been changed, save the result, and return it in `Size()`.
 
-### Solution 2: Manually triggered re-calculation
+### Solution 2 - Manually triggered updates
 Here's an implementation that does just that:
 ``` C++
 class Shape
@@ -76,7 +76,7 @@ This requires changing all dependencies when adding a new dependent values, whic
 More importantly, it's not an option, if the dependent values are not known yet or could be added and removed dynamically.
 To support this, we can use callbacks.
 
-### Solution 3: Callbacks
+### Solution 3 - Callbacks
 Here are a few additions that allow external clients to register callback functions, which are invoked in `updateSize`:
 ``` C++
 class Shape
@@ -125,7 +125,7 @@ Here's a summary of some of the issues with the solutions shown so far:
 
 The source of these issues is the fact that change propagation must be handled by hand.
 
-### Final solution: Using `react::Signal`
+### Solution 3 - `react::Signal`
 
 This implementation solves all of the above mentioned problems:
 ``` C++
