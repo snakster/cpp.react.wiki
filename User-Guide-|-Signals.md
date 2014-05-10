@@ -204,7 +204,7 @@ VarSignalT<D,string> myString = MakeVar<D>(string("Hello World"));
 , but using the aliases the domain provides is arguably more readable.
 
 The example is not very reactive so far, so let's make it more interesting.
-We define two `VarSignal`s that hold the first and second word and create a signal that concatenates both:
+We define two `VarSignal` that hold the first and second word and create a signal that concatenates both:
 ``` C++
 // The concat function
 auto concatFunc = [] (const string& first, const string& second) -> string {
