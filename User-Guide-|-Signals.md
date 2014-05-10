@@ -171,7 +171,7 @@ myShape.Width.Observe([] (int newWidth) { ... });
 myShape.Height.Observe([] (int newHeight) { ... });
 ```
 
-# Usage
+# 2. Tutorials
 
 For each of the following tutorials, the following two header files have to be included:
 ``` C++
