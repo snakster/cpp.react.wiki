@@ -125,7 +125,7 @@ Here's a summary of some of the issues with the solutions shown so far:
 
 The source of these issues is the fact that change propagation must be handled by hand.
 
-### Solution 3 - `react::Signal`
+### Solution 4 - `react::Signal`
 
 This implementation solves all of the above mentioned problems:
 ``` C++
