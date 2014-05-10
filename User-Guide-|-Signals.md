@@ -1,7 +1,7 @@
-1. [Motivation](#motivation)
-2. [Tutorials](#tutorials)
+* [Motivation](#motivation)
+* [Tutorials](#tutorials)
   - [Hello World](#hello-world)
-3. [Details](#details)
+* [Details](#details)
 
 # Motivation
 Let's get started with a basic example that explains the motivation behind signals.
@@ -171,7 +171,7 @@ myShape.Width.Observe([] (int newWidth) { ... });
 myShape.Height.Observe([] (int newHeight) { ... });
 ```
 
-# 2. Tutorials
+# Tutorials
 
 For each of the following tutorials, the following two header files have to be included:
 ``` C++
