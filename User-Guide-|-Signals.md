@@ -236,7 +236,7 @@ The only way to change that return value is by changing the arguments of the fun
 The remaining arguments are other signals (i.e. of type `VarSignal`or `Signal`) with value types matching the function signature.
 The value type of the created signal matches the return type of the function.
 
-In this concrete example, the value of `bothWords` is internally set by calling `C++ concatFunc(firstWord.Value(), secondWord.Value())`.
+In this concrete example, the value of `bothWords` is internally set by calling `concatFunc(firstWord.Value(), secondWord.Value())`.
 This happens to set the initial value and when `firstWord` or `secondWord` have been changed.
 
 `MakeSignal(concatFunc, firstWord, secondWord)` looks natural, but if we directly pass a lambda, it gets clunky:
