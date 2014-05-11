@@ -52,6 +52,7 @@ public:
     }
 
 private:
+    // If we forget to call this, size_ != width_ * height_
     void updateSize()   { size_ = width_ * height_; }
 
     int width_  = 0;
@@ -84,6 +85,8 @@ class Shape
 {
 public:
     // ...
+
+    // Added an additional function to API of the class
     template <typename F>
     void AddSizeChangeCallback(F&& f)
     {
@@ -92,12 +95,13 @@ public:
 
 private:
     // ...
+
     void updateSize()
     {
         auto oldSize = size_;
         size_ = width_ * height_;
      
-        // Invoke callbacks   
+        // Invoke callbacks manually
         if (oldSize != size_)
             for (const auto& f : sizeCallbacks_)
                 f(size_);
@@ -117,12 +121,7 @@ myShape.AddSizeChangeCallback([] (int newSize) {
 The code got even more complex.
 Instead of implementing the callback mechanism ourselves, we can use external libraries for that, for example `boost::signals2`, which handles storage and batch invocation of callbacks; but overall, it has no impact on the design.
 
-Here's a summary of some of the issues with the solutions shown so far:
-* Error-proneness: There is no guarantee that `size == width * height`. It's only true as long as we don't forget to call `updateSize()` after changes.
-* Boilerplate: Check against previous value, trigger update of dependent internal values, trigger callback notification, register callbacks, ...
-* Complexity: Adding new dependent attributes requires changes in existing functions and potentially adding additional callback holders.
-* API pollution: Registration functions for callbacks.
-
+In summary, the main issues with the solution so far are error-proneness, boilerplate code, complexity and API pollution.
 The source of these issues is the fact that change propagation must be handled by hand.
 
 ### Solution 4 - `react::Signal`
@@ -196,9 +195,11 @@ using std::string;
 
 D::VarSignalT<string> myString = D::MakeVar(string("Hello world"));
 ```
+`D::VarSignalT<S>` and `D::MakeVar(...)` are aliases for `VarSignal<D,S>` and `MakeVar<D>(...)`.
+Putting the domain name in front is arguably easier to read.
 
-The example is not very reactive so far, so let's make it more interesting.
-We define two `VarSignal` that hold the first and second word and create a signal that concatenates both:
+But the example is not very reactive so far, so let's make it more interesting.
+We define a `VarSignal` for each word and create a signal that concatenates them:
 ``` C++
 // The concat function
 auto concatFunc = [] (const string& first, const string& second) -> string {
@@ -210,7 +211,7 @@ D::VarSignalT<string>   firstWord  = D::MakeVar(string("Change"));
 D::VarSignalT<string>   secondWord = D::MakeVar(string("me!"));
 
 // A signal that concats both words
-D::Signal<string>       bothWords  = MakeSignal(concatFunc, firstWord, secondWord);
+D::SignalT<string>      bothWords  = MakeSignal(concatFunc, firstWord, secondWord);
 
 std::cout  << bothWords.Value() << std::endl; // output: "Change me!"
 firstWord  <<= string("Hello");
@@ -250,7 +251,7 @@ auto bothWords = (firstWord, secondWord) ->*
 
 This can be made even more concise, because the body of `concatFunc` consists of operators only:
 ``` C++
-auto bothWords = firstWord + string(" ") + secondWord;
+D::SignalT<string> bothWords = firstWord + string(" ") + secondWord;
 ```
 The definition of `bothWords` now essentially is the body of the function used to calculate it.
 This example will be revisited in the details section to explain what exactly is going on to make this work.
@@ -259,17 +260,17 @@ This example will be revisited in the details section to explain what exactly is
 
 Here's a signal that computes the absolute value of an integer:
 ``` C++
-D::Signal<int> x    = D::MakeSignal(1);
-D::Signal<int> xAbs = x ->* &std::abs;
+D::VarSignalT<int>     x    = D::MakeSignal(1);
+D::SignalT<int> xAbs = x ->* &std::abs;
 ```
 
 We want to print out the current value of `xAbs` after every change.
 `xAbs.Value()` allows to get the current value at any time, but constantly polling that is not feasible.
 Technically, we could also use a custom wrapper function around `std::abs` that does what we want:
 ``` C++
-D::Signal<int> a = D::MakeSignal(1);
+D::SignalT<int> a = D::MakeSignal(1);
 
-D::Signal<int> sum = (a) ->* [] (int a) {
+D::SignalT<int> sum = (a) ->* [] (int a) {
     auto result = std::abs(a);
     // Note: Don't actually do this, it's wrong.
     std::cout << "xAbs changed to " << result << std::endl;
