@@ -417,8 +417,8 @@ Neither is the case. The _actual_ signal - referred to as signal node from here 
 `Signal` and `VarSignal` have semantics of a shared pointer to that node.
 Furthermore, dependent signals share ownership of their inputs, so as long as `expressions` is still around `sumP`, `diffP` and `prodP` won't be destroyed either.
 
-Back to the task at hand. The last example might seem slightly discouraging to you, especially if you are not familiar with functional programming.
-But you don't have to convert everything to a functional style, as shown in the next implementation.
+Back to the task at hand. The last example might seem slightly discouraging, especially to those not familiar with functional programming.
+But the functional style does not have to be used for everything, as shown in the following version.
 
 ### Version 3
 
