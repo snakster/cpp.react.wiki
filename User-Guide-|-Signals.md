@@ -2,6 +2,8 @@
 * [Tutorials](#tutorials)
   - [Hello World](#hello-world)
   - [Reacting to value changes](#reacting-to-value-changes)
+  - [Creating complex signals](#creating-complex-signals)
+  - [Changing multiple inputs](#changing-multiple-inputs)
 * [Details](#details)
 
 # Motivation
@@ -302,4 +304,199 @@ x <<= -3;   // output: xAbs changed to 3
 x <<=  3;   // no output, xAbs is still 3
 ```
 
+## Creating complex signals
+For two operands `a` and `b`, we want to compute sum, difference and product, get the respective expression as a string, put it into a pair together with the result and put those into a vector.
+
+First, we'll set up some helpers:
+``` C++
+using std::pair;
+using std::string;
+using std::vector;
+
+using PairT = pair<string,int>;
+
+string makeExprStr(int a, int b, const char* op)
+{
+    return std::to_string(a) + string(op) + std::to_string(b);
+}
+```
+
+From here on, we will explore multiple possible implemenations.
+
+### Version 1
+In the first implemenation, we successively define the signals we need:
+
+``` C++
+// Input operands
+D::VarSignalT<int> a = D::MakeSignal(1);
+D::VarSignalT<int> b = D::MakeSignal(2);
+
+// Calculations
+D::SignalT<int> sum  = a + b;
+D::SignalT<int> diff = a - b;
+D::SignalT<int> prod = a * b;
+
+// Stringified expressions
+D::SignalT<string> sumExpr =
+    (a,b) ->* std::bind(
+        makeExprStr, std::placeholders::_1, std::placeholders::_2, "+");
+
+D::SignalT<string> diffExpr =
+    (a,b) ->* std::bind(
+        makeExprStr, std::placeholders::_1, std::placeholders::_2, "-");
+
+D::SignalT<string> prodExpr =
+    (a,b) ->* std::bind(
+        makeExprStr, std::placeholders::_1, std::placeholders::_2, "*");
+
+// The final vector
+D::SignalT<vector<PairT>> expressions =
+    (
+        (sumExpr, sum)   ->* std::make_pair<string,int>,
+        (diffExpr, diff) ->* std::make_pair<string,int>,
+        (prodExpr, prod) ->* std::make_pair<string,int>
+    )
+    ->* [] (const PairT& sumP, const PairT& diffP, const PairT& prodP)
+    {
+        return vector<PairT>{ sumP, diffP, prodP};
+    };
+```
+This is essentially a purely functional approach.
+One issue is that all the intermediate helper signals are exposed, even though we are only interested in `expressions`.
+The next implementation addresses that.
+
+### Version 2
+
+We define a helper function `createExpressionSignal`, which takes the two operand signals as inputs and returns the vector signal:
+``` C++
+template <typename D>
+auto createExpressionSignal(const Signal<D,<vector<PairT>& a,
+                            const Signal<D,<vector<PairT>& b)
+    -> Signal<D,vector<PairT>>
+{
+    // Inside a function, we can use auto
+    auto sum  = a + b;
+    auto diff = a - b;
+    auto prod = a * b;
+
+    using std::placeholders;
+
+    auto sumExpr =
+        (a,b) ->* std::bind(makeExprStr, _1, _2, "+");
+
+    auto diffExpr =
+        (a,b) ->* std::bind(makeExprStr, _1, _2, "-");
+
+    auto prodExpr =
+        (a,b) ->* std::bind(makeExprStr, _1, _2, "*");
+
+    return
+        (
+            (sumExpr, sum)   ->* std::make_pair<string,int>,
+            (diffExpr, diff) ->* std::make_pair<string,int>,
+            (prodExpr, prod) ->* std::make_pair<string,int>
+        )
+        ->* [] (const PairT& sumP, const PairT& diffP, const PairT& prodP)
+        {
+            return vector{ sumP, diffP, prodP };
+        };
+}
+```
+``` C++
+// Input operands
+D::VarSignalT<int> a = D::MakeSignal(1);
+D::VarSignalT<int> b = D::MakeSignal(2);
+
+// The final vector
+D::SignalT<vector<PairT>> expressions = createExpressionSignal(a, b);
+```
+What about memory management?
+Is it a problem that `expressions` depends on signals that are out of scope after we leave the function?
+And if no, does that mean that there are memory leaks?
+Neither is the case. The _actual_ signal - referred to as signal node from here on - is heap allocated.
+`Signal` and `VarSignal` have semantics of a shared pointer to that node.
+Furthermore, dependent signals share ownership of their inputs, so as long as `expressions` is still around `sumP`, `diffP` and `prodP` won't be destroyed either.
+
+Back to the task at hand. The last example might seem slightly discouraging to you, especially if you are not familiar with functional programming.
+But you don't have to convert everything to a functional style, as shown in the next implementation.
+
+### Version 3
+
+Instead of defining intermediate signals, we can just use regular imperative style inside the function that generates `expressions`:
+``` C++
+// Input operands
+D::VarSignalT<int> a = D::MakeSignal(1);
+D::VarSignalT<int> b = D::MakeSignal(2);
+
+// The final vector
+D::SignalT<vector<PairT>> expressions = (a,b) ->* [] (int a, int b) {
+    vector<PairT> result;
+
+    result.push_back(
+        std::make_pair(
+            makeExprStr(a, b, "+"),
+            a + b));
+
+    result.push_back(
+        std::make_pair(
+            makeExprStr(a, b, "-"),
+            a - b));
+
+    result.push_back(
+        std::make_pair(
+            makeExprStr(a, b, "*"),
+            a * b));
+
+    return result;
+};
+```
+The result is the same, and of the 3 versions, this one is probably the best. In the details section the performance implications between version 2 and 3 are discussed further.
+
+## Changing multiple inputs
+
+Before we can address the topic, consider the following example:
+``` C++
+D::VarSignalT<int> a = D::MakeSignal(1);
+D::VarSignalT<int> b = D::MakeSignal(1);
+
+D::Signal<int>     x = a + b;
+D::Signal<int>     y = a + b;
+D::Signal<int>     z = x + y;
+```
+``` C++
+z.Observe([] (int newValue) {
+    std::cout << "z changed to " << newValue << std::endl;
+});
+
+a <<= 2;
+```
+How many outputs does this generate?
+After `a` is changed, the change is propagated to `x` and `y`. `z` depends on both of them, so it could be updated twice.
+But there will be just one output: z changed to 6. All propagation engines are guaranteed to be _output-minimal_.
+This means that for a single propagation turn, no observer is not going be called more than once.
+The input to `a` executes a single turn. `a <<= 2 <<= 3` executes two turns.
+
+Does this also that internally `z` is only updated once internally?
+Not necessarily, but most engines are also _update-minimal_, which extends the previous guarantee to all reactive values,
+i.e. no reactive value is going to be updated more than once during a turn.
+
+Moving on the the actual topic of this tutorial, what if we want to change both operands at once?
+For
+``` C++
+a <<= 2; // output: z changed to 6
+b <<= 2; // output: z changed to 8
+```
+there are two outputs. Here's how to avoid the intermediate result:
+``` C++
+D::DoTransaction([] {
+    a <<= 2;
+    b <<= 2; 
+}); // output: z changed to 8
+```
+Input inside the function passed to `DoTransaction` does not immediately start a turn, but rather wait until the function returns.
+Then the changes of all inputs are propagated in a single turn.
+Besides offering a performance gain, this allows to process related inputs together.
+
 # Details
+
+TODO
