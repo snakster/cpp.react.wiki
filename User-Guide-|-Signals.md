@@ -260,8 +260,8 @@ This example will be revisited in the details section to explain what exactly is
 
 Here's a signal that computes the absolute value of an integer:
 ``` C++
-D::VarSignalT<int>     x    = D::MakeSignal(1);
-D::SignalT<int> xAbs = x ->* &std::abs;
+D::VarSignalT<int> x    = D::MakeSignal(1);
+D::SignalT<int>    xAbs = x ->* &std::abs;
 ```
 
 We want to print out the current value of `xAbs` after every change.
