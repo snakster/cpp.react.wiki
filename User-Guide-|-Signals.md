@@ -1,13 +1,13 @@
 * [Motivation](#motivation)
 * [Tutorials](#tutorials)
   - [Hello World](#hello-world)
+  - [Reacting to value changes](#reacting-to-value-changes)
 * [Details](#details)
 
 # Motivation
-Let's get started with a basic example that explains the motivation behind signals.
+To understand the motivation behind signals, let's consider the following problem.
 
-### The problem
-Here's a class `Shape` with two dimensions `Width` and `Height` that can be changed imperatively:
+A class `Shape` with two dimensions `Width` and `Height` that can be changed imperatively:
 ``` C++
 class Shape
 {
@@ -77,7 +77,8 @@ More importantly, it's not an option, if the dependent values are not known yet 
 To support this, we can use callbacks.
 
 ### Solution 3 - Callbacks
-Here are a few additions that allow external clients to register callback functions, which are invoked in `updateSize`:
+
+Here are a few additions that allow external clients to register callback functions for size changes:
 ``` C++
 class Shape
 {
@@ -113,8 +114,7 @@ myShape.AddSizeChangeCallback([] (int newSize) {
     redraw();
 });
 ```
-
-For brevity, registering callbacks for width or height changes has been omitted. But as it is now, the example got even more complex.
+The code got even more complex.
 Instead of implementing the callback mechanism ourselves, we can use external libraries for that, for example `boost::signals2`, which handles storage and batch invocation of callbacks; but overall, it has no impact on the design.
 
 Here's a summary of some of the issues with the solutions shown so far:
@@ -173,7 +173,7 @@ myShape.Height.Observe([] (int newHeight) { ... });
 
 # Tutorials
 
-For each of the following tutorials, the following two header files have to be included:
+For each of the following tutorials, these two header files have to be included:
 ``` C++
 #include "react/Domain.h"
 #include "react/Signal.h"
@@ -190,18 +190,12 @@ You are free to pick a different name and define multiple domains, but reactives
 
 ## Hello World
 
-Start by creating a `VarSignal` holding a value of type string.
+We start by creating a `VarSignal` that holds the string "Hello World":
 ``` C++
 using std::string;
 
 D::VarSignalT<string> myString = D::MakeVar(string("Hello world"));
 ```
-
-Alternatively, we could've written
-``` C++
-VarSignalT<D,string> myString = MakeVar<D>(string("Hello World"));
-```
-, but using the aliases the domain provides is arguably more readable.
 
 The example is not very reactive so far, so let's make it more interesting.
 We define two `VarSignal` that hold the first and second word and create a signal that concatenates both:
@@ -231,7 +225,6 @@ bothWords <<= "Hello World?"; // No it wouldn't. Only VarSignals use imperative 
 ```
 Think of a `VarSignal` as an actual variable that is modified imperatively, but of `Signal` as the return value of a function.
 The only way to change that return value is by changing the arguments of the function.
-
 `MakeSignal` takes this function as its first argument.
 The remaining arguments are other signals (i.e. of type `VarSignal`or `Signal`) with value types matching the function signature.
 The value type of the created signal matches the return type of the function.
@@ -253,7 +246,7 @@ auto bothWords = (firstWord, secondWord) ->*
         return first + string(" ") + second;
     };
 ```
-(Note: `auto` is used here, assuming the context allows for it.)
+(Note: `auto` is used under the assumption the context allows for it.)
 
 This can be made even more concise, because the body of `concatFunc` consists of operators only:
 ``` C++
@@ -261,5 +254,51 @@ auto bothWords = firstWord + string(" ") + secondWord;
 ```
 The definition of `bothWords` now essentially is the body of the function used to calculate it.
 This example will be revisited in the details section to explain what exactly is going on to make this work.
+
+## Reacting to value changes
+
+Here's a signal that computes the absolute value of an integer:
+``` C++
+D::Signal<int> x    = D::MakeSignal(1);
+D::Signal<int> xAbs = x ->* &std::abs;
+```
+
+We want to print out the current value of `xAbs` after every change.
+`xAbs.Value()` allows to get the current value at any time, but constantly polling that is not feasible.
+Technically, we could also use a custom wrapper function around `std::abs` that does what we want:
+``` C++
+D::Signal<int> a = D::MakeSignal(1);
+
+D::Signal<int> sum = (a) ->* [] (int a) {
+    auto result = std::abs(a);
+    // Note: Don't actually do this, it's wrong.
+    std::cout << "xAbs changed to " << result << std::endl;
+    return result;
+}
+```
+This is problematic, because now the function to compute `xAbs` is no longer a pure function.
+In general, a function used to calculate a signal value should do only that; it should not cause side effects or depend on values other than its arguments.
+This makes it easier to reason about the program behavior, and more importantly, you can allow the internal propagation engine to parallelize updates without having to worry about data races.
+
+That being said, we do need to print out the value _somewhere_, just not in the function that computes it.
+Instead, we create an observer of `xAbs`:
+``` C++
+sum.Observe([] (int newValue) {
+    std::cout << "xAbs changed to " << newValue << std::endl;
+});
+```
+The passed callback function is called when the value of the observed signal changes.
+Observers are meant to cause side effects. The don't return any value, so it's in fact all they can do.
+
+By default, the lifetime of an observer is attached to its observed subject (that's `sum` in this case).
+It's also possible to detach observers manually, but this topic is covered in the Observers guide.
+
+Here's an output sample:
+``` C++
+            // initially x is 1
+x <<=  2;   // output: xAbs changed to 2
+x <<= -3;   // output: xAbs changed to 3
+x <<=  3;   // no output, xAbs is still 3
+```
 
 # Details
