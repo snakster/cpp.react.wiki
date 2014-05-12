@@ -1,1 +1,85 @@
+* [Motivation](#motivation)
+* [Tutorials](#tutorials)
+  - [Hello World](#hello-world)
+  - [Merging events](#combining-events)
+  - [Filtering events](#filtering-events)
+  - [Transforming events](#transforming-events)
+  - [Changing multiple inputs](#changing-multiple-inputs)
+* [Details](#details)
+
+# Motivation
+TODO
+
+# Tutorials
+
+For each of the following tutorials, these two header files have to be included:
+``` C++
+#include "react/Domain.h"
+#include "react/Event.h"
+```
+A domain is defined as:
+``` C++
+REACTIVE_DOMAIN(D);
+```
+
+## Hello World
+
+We start by creating an `EventSource` that can emit strings:
+``` C++
+#include <string>
+using std::string;
+
+D::EventSourceT<string> mySource = D::MakeEventSource<string>();
+```
+Analogously to signals, `D::EventSourceT<E>` and `D::MakeEventSource<E>()` are aliases for `EventSource<D,E>` and `MakeEventSource<D,E>()`.
+
+Next, we add an observer that prints strings emitted by `mySource`:
+``` C++
+mySource.Observe([] (const string& s) {
+    std::cout << s << std::endl;
+});
+```
+
+Lastly, we emit a string from the source:
+``` C++
+mySource << string("Hello world");
+
+// Or without the operator:
+mySource.Emit(string("Hello world"));
+```
+Note that the opererator used here is `<<` and not `<<=` as used for signals.
+This is to indicate that event streams don't hold values, they only propagate them, whereas signal input combines assignment and change propagation.
+
+It's not uncommon that the value type transported by an event stream is irrelevant and we are only interested in the fact that it happened.
+For instance, when a button has been clicked. In this case, the value type can be omitted:
+
+We create a second version of the "Hello world" program to demonstrate this:
+``` C++
+D::EventSourceT<> helloWorldTrigger = D::MakeEventSource();
+```
+``` C++
+helloWorldTrigger.Observe([] {
+    std::cout << "Hello world" << std::endl;
+});
+
+helloWorldTrigger.Emit();
+```
+
+## Combining events
+
+## Filtering events
+
+## Transforming events
+
+## Changing multiple inputs
+
+``` C++
+D::DoTransaction([] {
+    a << 1 << 2 << 3;
+    a << 4;
+});
+```
+
+# Details
+
 TODO
