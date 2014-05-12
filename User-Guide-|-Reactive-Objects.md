@@ -4,7 +4,7 @@
 * [Details](#details)
 
 # Motivation
-The tutorials in the [Event]() and [Signal]() guides defined signals in a global context,
+The tutorials in the [Event]() and [Signal]() guides defined reactives in a global context,
 but in practice the predominant use case should be defining them as class members.
 There is nothing fundamentally different about that.
 
