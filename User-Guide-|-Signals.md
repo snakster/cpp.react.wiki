@@ -74,7 +74,7 @@ auto curSize = myShape.Size();
 ```
 This adds quite a bit of boilerplate code and as usual when having to do things manually, we can make mistakes.
 
-What if more dependent attributes are be added? Using the current approach, updates are manually triggered from the dependencies.
+What if more dependent attributes are to be added? Using the current approach, updates are manually triggered from the dependencies.
 This requires changing all dependencies when adding a new dependent values, which gets increasingly complex.
 More importantly, it's not an option, if the dependent values are not known yet or could be added and removed dynamically.
 To support this, we can use callbacks.
@@ -83,6 +83,8 @@ To support this, we can use callbacks.
 
 Here are a few additions that allow external clients to register callback functions for size changes:
 ``` C++
+#include <vector>
+
 class Shape
 {
 public:
@@ -193,6 +195,8 @@ You are free to pick a different name and define multiple domains, but reactives
 
 We start by creating a `VarSignal` that holds the string "Hello World":
 ``` C++
+#include <string>
+
 using std::string;
 
 D::VarSignalT<string> myString = D::MakeVar(string("Hello world"));
@@ -204,16 +208,20 @@ But the example is not very reactive so far, so let's make it more interesting.
 We define a `VarSignal` for each word and create a signal that concatenates them:
 ``` C++
 // The concat function
-auto concatFunc = [] (const string& first, const string& second) -> string {
+string concatFunc(const string& first, const string& second) {
     return first + string(" ") + second;
 };
-
+```
+``` C++
 // The two words
 D::VarSignalT<string>   firstWord  = D::MakeVar(string("Change"));
 D::VarSignalT<string>   secondWord = D::MakeVar(string("me!"));
 
 // A signal that concats both words
 D::SignalT<string>      bothWords  = MakeSignal(concatFunc, firstWord, secondWord);
+```
+``` C++
+#include <iostream>
 
 std::cout  << bothWords.Value() << std::endl; // output: "Change me!"
 firstWord  <<= string("Hello");
@@ -229,11 +237,11 @@ bothWords <<= "Hello World?"; // No it wouldn't. Only VarSignals use imperative 
 Think of a `VarSignal` as an actual variable that is modified imperatively, but of `Signal` as the return value of a function.
 The only way to change that return value is by changing the arguments of the function.
 `MakeSignal` takes this function as its first argument.
-The remaining arguments are other signals (i.e. of type `VarSignal`or `Signal`) with value types matching the function signature.
+The remaining arguments are other signals (i.e. of type `VarSignal`or `Signal`), whose values are used as arguments to the given function.
 The value type of the created signal matches the return type of the function.
 
 In this concrete example, the value of `bothWords` is internally set by calling `concatFunc(firstWord.Value(), secondWord.Value())`.
-This happens to set the initial value and when `firstWord` or `secondWord` have been changed.
+This happens to set the initial value. and when `firstWord` or `secondWord` have been changed.
 
 `MakeSignal(concatFunc, firstWord, secondWord)` looks natural, but if we directly pass a lambda, it gets clunky:
 ``` C++
@@ -249,7 +257,8 @@ auto bothWords = (firstWord, secondWord) ->*
         return first + string(" ") + second;
     };
 ```
-(Note: `auto` is used under the assumption the context allows for it.)
+Here, `auto` is used under the assumption the context allows for it.
+On the left hand side of the `->*` operator are the signals that provide their values as arguments to function on the right hand side.
 
 This can be made even more concise, because the body of `concatFunc` consists of operators only:
 ``` C++
@@ -262,22 +271,21 @@ This example will be revisited in the details section to explain what exactly is
 
 Here's a signal that computes the absolute value of an integer:
 ``` C++
-D::VarSignalT<int> x    = D::MakeSignal(1);
-D::SignalT<int>    xAbs = x ->* &std::abs;
+D::VarSignalT<int> x    = D::MakeVar(1);
+D::SignalT<int>    xAbs = x ->* [] (int x) { return std::abs(x); };
+// Note: There exist several overloads for std::abs().
+// Otherwise, `x ->* &std::abs` would have worked, too.
 ```
-
 We want to print out the current value of `xAbs` after every change.
 `xAbs.Value()` allows to get the current value at any time, but constantly polling that is not feasible.
-Technically, we could also use a custom wrapper function around `std::abs` that does what we want:
+Technically, we could add the output during the computation itself:
 ``` C++
-D::SignalT<int> a = D::MakeSignal(1);
-
-D::SignalT<int> sum = (a) ->* [] (int a) {
-    auto result = std::abs(a);
+D::SignalT<int> xAbs = x ->* [] (int x) {
+    auto result = std::abs(x);
     // Note: Don't actually do this, it's wrong.
     std::cout << "xAbs changed to " << result << std::endl;
     return result;
-}
+};
 ```
 This is problematic, because now the function to compute `xAbs` is no longer a pure function.
 In general, a function used to calculate a signal value should do only that; it should not cause side effects or depend on values other than its arguments.
@@ -286,12 +294,12 @@ This makes it easier to reason about the program behavior, and more importantly,
 That being said, we do need to print out the value _somewhere_, just not in the function that computes it.
 Instead, we create an observer of `xAbs`:
 ``` C++
-sum.Observe([] (int newValue) {
+xAbs.Observe([] (int newValue) {
     std::cout << "xAbs changed to " << newValue << std::endl;
 });
 ```
 The passed callback function is called when the value of the observed signal changes.
-Observers are meant to cause side effects. The don't return any value, so it's in fact all they can do.
+Observers are meant to cause side effects. They don't return any value, so it's in fact all they can do.
 
 By default, the lifetime of an observer is attached to its observed subject (that's `sum` in this case).
 It's also possible to detach observers manually, but this topic is covered in the Observers guide.
@@ -307,13 +315,17 @@ x <<=  3;   // no output, xAbs is still 3
 ## Creating complex signals
 For two operands `a` and `b`, we want to compute sum, difference and product, get the respective expression as a string, put it into a pair together with the result and put those into a vector.
 
-First, we'll set up some helpers:
+First, we set up some definitions:
 ``` C++
-using std::pair;
+#include <functional>
+#include <utility>
+#include <string>
+#include <vector>
+
 using std::string;
 using std::vector;
 
-using PairT = pair<string,int>;
+using PairT = std::pair<string,int>;
 
 string makeExprStr(int a, int b, const char* op)
 {
@@ -324,12 +336,12 @@ string makeExprStr(int a, int b, const char* op)
 From here on, we will explore multiple possible implemenations.
 
 ### Version 1
-In the first implemenation, we successively define the signals we need:
+In the first implemenation, we successively define intermediate signals:
 
 ``` C++
 // Input operands
-D::VarSignalT<int> a = D::MakeSignal(1);
-D::VarSignalT<int> b = D::MakeSignal(2);
+D::VarSignalT<int> a = D::MakeVar(1);
+D::VarSignalT<int> b = D::MakeVar(2);
 
 // Calculations
 D::SignalT<int> sum  = a + b;
@@ -349,12 +361,18 @@ D::SignalT<string> prodExpr =
     (a,b) ->* std::bind(
         makeExprStr, std::placeholders::_1, std::placeholders::_2, "*");
 
+// Helper function
+PairT makeExprPair = [] (const string& s, int v)
+{
+    return std::make_pair(s, v);
+}
+
 // The final vector
 D::SignalT<vector<PairT>> expressions =
     (
-        (sumExpr, sum)   ->* std::make_pair<string,int>,
-        (diffExpr, diff) ->* std::make_pair<string,int>,
-        (prodExpr, prod) ->* std::make_pair<string,int>
+        (sumExpr, sum)   ->* &makeExprPair,
+        (diffExpr, diff) ->* &makeExprPair,
+        (prodExpr, prod) ->* &makeExprPair
     )
     ->* [] (const PairT& sumP, const PairT& diffP, const PairT& prodP)
     {
@@ -362,25 +380,23 @@ D::SignalT<vector<PairT>> expressions =
     };
 ```
 This is essentially a purely functional approach.
-One issue is that all the intermediate helper signals are exposed, even though we are only interested in `expressions`.
+One issue is that all the intermediate helper signals are exposed, even if we are only interested in `expressions`.
 The next implementation addresses that.
 
 ### Version 2
 
 We define a helper function `createExpressionSignal`, which takes the two operand signals as inputs and returns the vector signal:
 ``` C++
-template <typename D>
-auto createExpressionSignal(const Signal<D,<vector<PairT>& a,
-                            const Signal<D,<vector<PairT>& b)
+#include <functional>
+
+auto createExpressionSignal(const Signal<D,int>& a,
+                            const Signal<D,int>& b)
     -> Signal<D,vector<PairT>>
 {
+    using std::placeholders::_1;
+    using std::placeholders::_2;
+
     // Inside a function, we can use auto
-    auto sum  = a + b;
-    auto diff = a - b;
-    auto prod = a * b;
-
-    using std::placeholders;
-
     auto sumExpr =
         (a,b) ->* std::bind(makeExprStr, _1, _2, "+");
 
@@ -390,22 +406,26 @@ auto createExpressionSignal(const Signal<D,<vector<PairT>& a,
     auto prodExpr =
         (a,b) ->* std::bind(makeExprStr, _1, _2, "*");
 
+    auto makeExprPair = [] (const string& s, int v) {
+        return std::make_pair(s, v);
+    };
+
     return
         (
-            (sumExpr, sum)   ->* std::make_pair<string,int>,
-            (diffExpr, diff) ->* std::make_pair<string,int>,
-            (prodExpr, prod) ->* std::make_pair<string,int>
+            (sumExpr, a + b) ->* makeExprPair,
+            (diffExpr, a - b) ->* makeExprPair,
+            (prodExpr, a * b) ->* makeExprPair
         )
         ->* [] (const PairT& sumP, const PairT& diffP, const PairT& prodP)
         {
-            return vector{ sumP, diffP, prodP };
+            return vector<PairT>{ sumP, diffP, prodP };
         };
 }
 ```
 ``` C++
 // Input operands
-D::VarSignalT<int> a = D::MakeSignal(1);
-D::VarSignalT<int> b = D::MakeSignal(2);
+D::VarSignalT<int> a = D::MakeVar(1);
+D::VarSignalT<int> b = D::MakeVar(2);
 
 // The final vector
 D::SignalT<vector<PairT>> expressions = createExpressionSignal(a, b);
@@ -417,16 +437,16 @@ Neither is the case. The _actual_ signal - referred to as signal node from here 
 `Signal` and `VarSignal` have semantics of a shared pointer to that node.
 Furthermore, dependent signals share ownership of their inputs, so as long as `expressions` is still around `sumP`, `diffP` and `prodP` won't be destroyed either.
 
-Back to the task at hand. The last example might seem slightly discouraging, especially to those not familiar with functional programming.
-But the functional style does not have to be used for everything, as shown in the following version.
+The previous example might seem slightly discouraging, especially to those not familiar with functional programming.
+But the functional style does not have to be used for everything, as shown in the next version.
 
 ### Version 3
 
 Instead of defining intermediate signals, we can just use regular imperative style inside the function that generates `expressions`:
 ``` C++
 // Input operands
-D::VarSignalT<int> a = D::MakeSignal(1);
-D::VarSignalT<int> b = D::MakeSignal(2);
+D::VarSignalT<int> a = D::MakeVar(1);
+D::VarSignalT<int> b = D::MakeVar(2);
 
 // The final vector
 D::SignalT<vector<PairT>> expressions = (a,b) ->* [] (int a, int b) {
@@ -456,8 +476,8 @@ The result is the same, and of the 3 versions, this one is probably the best. In
 
 Before we can address the topic, consider the following example:
 ``` C++
-D::VarSignalT<int> a = D::MakeSignal(1);
-D::VarSignalT<int> b = D::MakeSignal(1);
+D::VarSignalT<int> a = D::MakeVar(1);
+D::VarSignalT<int> b = D::MakeVar(1);
 
 D::Signal<int>     x = a + b;
 D::Signal<int>     y = a + b;
@@ -473,10 +493,10 @@ a <<= 2;
 How many outputs does this generate?
 After `a` is changed, the change is propagated to `x` and `y`. `z` depends on both of them, so it could be updated twice.
 But there will be just one output: z changed to 6. All propagation engines are guaranteed to be _output-minimal_.
-This means that for a single propagation turn, no observer is not going be called more than once.
+This means that for a single propagation turn, no observer is going be called more than once.
 The input to `a` executes a single turn. `a <<= 2 <<= 3` executes two turns.
 
-Does this also that internally `z` is only updated once internally?
+Does this also mean that internally `z` is only updated once?
 Not necessarily, but most engines are also _update-minimal_, which extends the previous guarantee to all reactive values,
 i.e. no reactive value is going to be updated more than once during a turn.
 
@@ -493,9 +513,19 @@ D::DoTransaction([] {
     b <<= 2; 
 }); // output: z changed to 8
 ```
-Input inside the function passed to `DoTransaction` does not immediately start a turn, but rather wait until the function returns.
+Input inside the function passed to `DoTransaction` does not immediately start a turn, but rather waits until the function returns.
 Then the changes of all inputs are propagated in a single turn.
 Besides offering a performance gain, this allows to process related inputs together.
+
+If there are multiple inputs to the same signal, all but the last one are discarded:
+``` C++
+a <<= 3; // output: z changed to 10
+
+D::DoTransaction([] {
+    a <<= 4;
+    a <<= 3; 
+}); // still 3, no change and no turn
+```
 
 # Details
 
