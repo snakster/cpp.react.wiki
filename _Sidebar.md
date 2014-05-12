@@ -6,7 +6,6 @@ User guide
 * [Reactive Objects](User-Guide-%7C-Reactive-Objects)
 * [Observers](User-Guide-%7C-Observers)
 * [Algorithms](User-Guide-%7C-Algorithms)
-* [Transactions](Transactions)
 * [Propagation engines](User-Guide-%7C-Propagation-engines)
   - [Toposort](User-Guide-%7C-Toposort-engine)
   - [Pulsecount](User-Guide-%7C-Pulsecount-engine)
