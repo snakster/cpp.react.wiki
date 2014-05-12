@@ -71,13 +71,18 @@ helloWorldTrigger.Emit();
 
 ## Transforming events
 
-## Changing multiple inputs
+## Queuing multiple inputs
 
 ``` C++
 D::DoTransaction([] {
-    a << 1 << 2 << 3;
-    a << 4;
+    src << 1 << 2 << 3;
+    src << 4;
 });
+```
+``` C++
+src.Observe([] (int v) {
+    std::cout << v << std::endl;
+}); // 1, 2, 3, 4
 ```
 
 # Details
