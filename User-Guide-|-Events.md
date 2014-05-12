@@ -51,7 +51,7 @@ Note that the opererator used here is `<<` and not `<<=` as used for signals.
 This is to indicate that event streams don't hold values, they only propagate them, whereas signal input combines assignment and change propagation.
 
 It's not uncommon that the value type transported by an event stream is irrelevant and we are only interested in the fact that it happened.
-For instance, when a button has been clicked. In this case, the value type can be omitted:
+For instance, when a button has been clicked. In this case, the value type can be omitted.
 
 We create a second version of the "Hello world" program to demonstrate this:
 ``` C++
