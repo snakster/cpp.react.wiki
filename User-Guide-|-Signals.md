@@ -7,7 +7,8 @@
 * [Details](#details)
 
 # Motivation
-To understand the motivation behind signals, let's consider the following problem.
+Signals automatically handle change propagation between dependent values.
+To understand what this means, let's look at a motivating example.
 
 A class `Shape` with two dimensions `Width` and `Height` that can be changed imperatively:
 ``` C++
