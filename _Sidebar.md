@@ -5,7 +5,7 @@ User guide
 * [Events](User-Guide-%7C-Events)
 * [Observers](User-Guide-%7C-Observers)
 * [Reactive operations](Reactive-operations)
-* [Reactive objects](Reactive-objects)
+* [Reactive Objects](User-Guide-%7C-Reactive-Objects)
 * [Transactions](Transactions)
 * [Propagation engines](User-Guide-%7C-Propagation-engines)
   - [Toposort](User-Guide-%7C-Toposort-engine)
