@@ -1,8 +1,8 @@
 * [Motivation](#motivation)
 * [Tutorials](#tutorials)
-  - [Signals as class members](#signals-as-class-members)
+  - [Reactive class members](#Reactive-class-members)
   - [Signals of references](#signals-of-references)
-  - [Dynamic reference signals](#dynamic-reference-signals)
+  - [Dynamic signal references](#dynamic-signal-references)
 * [Details](#details)
 
 # Motivation
@@ -20,19 +20,22 @@ The following tutorials use this domain definition:
 REACTIVE_DOMAIN(D);
 ```
 
-## Signals as class members
+## Reactive class members
 
 We revisit the initial example from the Signal guide:
 ``` C++
 #include "react/Signal.h"
+#include "react/Event.h"
 
 class Shape
 {
 public:
-    D::VarSignalT  width   = D::MakeVar(0);
-    D::VarSignalT  height  = D::MakeVar(0);
+    D::VarSignalT  Width   = D::MakeVar(0);
+    D::VarSignalT  Height  = D::MakeVar(0);
 
-    D::SignalT     size    = width * height;
+    D::SignalT     Size    = width * height;
+
+    D::EventSourceT<> HasMoved = D::MakeEventSource();
 };
 ```
 
@@ -40,6 +43,7 @@ Qualifying the domain name before every type and function can be annoying.
 Inside of class definitions, it can be avoided:
 ``` C++
 #include "react/Signal.h"
+#include "react/Event.h"
 #include "react/ReactiveObject.h"
 
 class Shape : public ReactiveObject<D>
@@ -49,6 +53,8 @@ public:
     VarSignalT  height  = MakeVar(0);
 
     SignalT     size    = width * height;
+
+    EventSourceT<> HasMoved = MakeEventSource();
 };
 ```
 By extending `ReactiveObject<D>`, the class inherits type aliases and wrapper functions for the given domain.
@@ -129,7 +135,7 @@ bob.Company <<= std::ref(company2); // output: Bob now works for ACME
 As shown, input to a signal of a reference has to be wrapped by `std::ref` or `std::cref` to make the reference obvious.
 Event streams of references are used in the same fashion.
 
-## Dynamic reference signals
+## Dynamic signal references
 
 Continuing from on the previous tutorial, consider that the company name is not an immutable string, but a signal as well:
 ``` C++
@@ -192,10 +198,10 @@ company1.Name <<= string("ModernTec"); // output: Alice now works for ModernTec
 
 alice.Company <<= std::ref(company2);  // output: Alice now works for ACME
 
-company2.Name <<= string("A.C.M.E."); // output: Alice now works for A.C.M.E.
+company2.Name <<= string("A.C.M.E.");  // output: Alice now works for A.C.M.E.
 ```
 
 A similar macro `REACTIVE_PTR` exists for pointer types instead of references (i.e. `VarSignalT<Company*> Company`).
-# Details
 
+# Details
 TODO
