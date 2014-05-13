@@ -61,37 +61,22 @@ By extending `ReactiveObject<D>`, the class inherits type aliases and wrapper fu
 Providing these aliases is all `ReactiveObject` does.
 
 We used C++11 in-class member initialization. Alternatively, we could've initialized the signals in the constructor:
-
-``` C++
-class Shape : public ReactiveObject<D>
-{
-public:
-    VarSignalT  Width;
-    VarSignalT  Height;
-    SignalT     Size;
-
-    Shape() :
-        Width{ MakeVar(0) },
-        Height{ MakeVar(0) },
-        Size{ Width * Height }
-    {}
-};
-```
-
 For both variants, it's important to mind the initialization order:
 ``` C++
 class Shape : public ReactiveObject<D>
 {
 public:
-    VarSignalT  Width;
-    VarSignalT  Height;
-    SignalT     Size;
+    VarSignalT      Width;
+    VarSignalT      Height;
+    SignalT         Size;
+    EventSourceT<>  HasMoved;
 
     Shape() :
         // Things break because Width and Height are still unitialized at this point
         Size{ Width * Height }, 
         Width{ MakeVar(0) },
-        Height{ MakeVar(0) }
+        Height{ MakeVar(0) },
+        HasMoved{ MakeEventSource() }
     {}
 };
 ```
