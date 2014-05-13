@@ -336,7 +336,7 @@ string makeExprStr(int a, int b, const char* op)
 
 From here on, we will explore multiple possible implemenations.
 
-### Version 1
+#### Version 1
 In the first implemenation, we successively define intermediate signals:
 
 ``` C++
@@ -384,7 +384,7 @@ This is essentially a purely functional approach.
 One issue is that all the intermediate helper signals are exposed, even if we are only interested in `expressions`.
 The next implementation addresses that.
 
-### Version 2
+#### Version 2
 
 We define a helper function `createExpressionSignal`, which takes the two operand signals as inputs and returns the vector signal:
 ``` C++
@@ -441,7 +441,7 @@ Furthermore, dependent signals share ownership of their inputs, so as long as `e
 The previous example might seem slightly discouraging, especially to those not familiar with functional programming.
 But the functional style does not have to be used for everything, as shown in the next version.
 
-### Version 3
+#### Version 3
 
 Instead of defining intermediate signals, we can just use regular imperative style inside the function that generates `expressions`:
 ``` C++
