@@ -39,7 +39,7 @@ void testFunc()
 }
 ```
 After leaving `testFunc`, `trigger` gets destroyed.
-This also automatically detaches and destroyes the observer as well.
+This also automatically detaches and destroys the observer as well.
 
 It's possible to detach all observers from a subject with `DetachAllObservers`.
 
