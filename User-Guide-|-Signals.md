@@ -363,7 +363,7 @@ D::SignalT<string> prodExpr =
         makeExprStr, std::placeholders::_1, std::placeholders::_2, "*");
 
 // Helper function
-PairT makeExprPair = [] (const string& s, int v)
+PairT makeExprPair(const string& s, int v)
 {
     return std::make_pair(s, v);
 }
