@@ -119,7 +119,7 @@ Company     company2{ "ACME" };
 
 Employee    bob{ company1 };
 
-Observe(bob.MyCompany, [] (const Company& company) {
+bob.MyCompany.Observe([] (const Company& company) {
     std::cout << "Bob works for " << company.Name << std::endl;
 });
 
@@ -155,7 +155,7 @@ Employee    alice{ company1 };
 We want to create an observer of the name of Alice's company, instead of the company itself like before.
 This might work:
 ``` C++
-Observe(alice.MyCompany.Value().Name, [] (const string& name) {
+alice.MyCompany.Value().Name.Observe([] (const string& name) {
     std::cout << "Alice works for " << name << std::endl;
 });
 ```
@@ -173,15 +173,16 @@ This is enabled by the `REACTIVE_REF` macro:
 ``` C++
 D::SignalT<string> myCompanyName = REACTIVE_REF(alice.MyCompany, Name);
 
-Observe(myCompanyName, [] (const string& name) {
+myCompanyName.Observe([] (const string& name) {
     std::cout << "Alice works for " << name << std::endl;
 });
 ```
 The intermediate signal can be avoided, but then the observer handle has to be kept in scope instead:
 ``` C++
-D::ObserverT obs = Observe(REACTIVE_REF(alice.MyCompany, Name), [] (const string& name) {
-    std::cout << "Alice works for " << name << std::endl;
-});
+D::ObserverT obs = REACTIVE_REF(alice.MyCompany, Name)
+    .Observe([] (const string& name) {
+        std::cout << "Alice works for " << name << std::endl;
+    });
 ```
 Otherwise, the lifetime of the observer would be tied to a temporary signal, which would be destroyed immediately after construction, together with the former.
 
