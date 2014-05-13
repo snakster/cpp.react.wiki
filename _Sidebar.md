@@ -1,6 +1,5 @@
 User guide
 ==========
-* [Basics](User-Guide-%7C-Basics)
 * [Signals](User-Guide-%7C-Signals)
 * [Events](User-Guide-%7C-Events)
 * [Reactive Objects](User-Guide-%7C-Reactive-Objects)
