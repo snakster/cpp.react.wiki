@@ -7,10 +7,11 @@
 * [Details](#details)
 
 # Motivation
-Observers allow to execute imperative actions in reaction to events, including value changes of signals.
+Observers allow to execute imperative actions in reaction to events or value changes of signals.
+
 A central point of interest is how the lifetime of these observers is controlled.
 It should be possible to have explicit control over how long these observers remain active.
-On the other hand, this should not extend to the point where failing to attach an observer manually results in a resource leak.
+On the other hand, this should not extend to the point where failing to detach an observer manually would result in a resource leak.
 
 # Tutorials
 
