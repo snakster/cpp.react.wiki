@@ -43,7 +43,7 @@ This automatically detaches and destroys the observer as well.
 
 It's possible to detach all observers from a subject with `DetachAllObservers`.
 
-In some cases, that's all the control we need.
+Sometimes that's all the control we need.
 As an example, we create a simple callback registry that collects functions and executes them once when triggered:
 ``` C++
 #include "react/Event.h"
@@ -71,6 +71,7 @@ private:
 
 ## Detaching observers manually
 
+To detach an observer before the lifetime of the observed subject ends, the observer handle returned by `Observe` has to be saved:
 ``` C++
 #include "react/Event.h"
 #include "react/Observer.h"
@@ -85,11 +86,15 @@ void testFunc()
 
     trigger.Emit(); // output: Triggered!
 
-    obs.Detach();
+    obs.Detach();   // Remove the observer
 
     trigger.Emit(); // no output
 }
 ```
+After the observer has been removed by calling `Detach` on its handle, the underlying observer node is destroyed and the handle becomes invalid.
+
+While it exists and has not been invalidated, an observer handle also takes shared ownership of the observed subject, i.e. by saving it, we state our continued interest in subject.
+This is required to enable observers on temporary signals, which are created for the sole purpose of being observed and would otherwise be destroyed immediately.
 
 ## Using scoped observers
 
