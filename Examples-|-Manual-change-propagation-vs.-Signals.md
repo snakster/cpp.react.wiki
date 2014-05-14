@@ -1,6 +1,6 @@
-This example demonstrates how a very simple case of manual change propagation bloats up code and how signals can be used to accomplish the same thing in a more concise and safe manner.
+This example demonstrates, how even a simple case of manual change propagation results in a disproportionate amount of additional code, and how signals can be used to accomplish the same thing in a more concise and safe manner.
 
-# Problem 1
+# Problem
 Here's a class `Entity` with two dimensions `Width` and `Height` that can be changed imperatively:
 ``` C++
 class Entity
@@ -10,10 +10,8 @@ public:
     int Height = 0;
 };
 ```
-We want to get its size (`width * height`).
-
-### Solution 1 - A simple function
-A member function is added to `Entity` to calculate its size:
+Initially, we want to get its size (`width * height`).
+An obvious solution would be adding a simple member function:
 ``` C++
 int Size() const { return Width * Height; }
 ```
@@ -21,7 +19,7 @@ This gets the job done, but whenever `Size()` is called, the calculation is repe
 With this simple example that's fine, but let's assume calculating size is an expensive operation.
 We rather want to re-calculate it once after width or height have been changed, save the result, and return it in `Size()`.
 
-### Solution 2 - Manual change propagation
+### Manual change propagation
 Here's an implementation that does just that:
 ``` C++
 class Entity
@@ -66,12 +64,12 @@ auto curSize = myEntity.Size();
 ```
 This adds quite a bit of boilerplate code and as usual when having to do things manually, we can make mistakes.
 
-What if more dependent attributes are to be added? Using the current approach, updates are manually triggered from the dependencies.
+What if more dependent attributes are added? Using the current approach, updates are manually triggered from the dependencies.
 This requires changing all dependencies when adding a new dependent values, which gets increasingly complex.
 More importantly, it's not an option, if the dependent values are not known yet or could be added and removed dynamically.
 To support this, we can use callbacks.
 
-#### Solution 3 - Callbacks
+### Callbacks
 
 Here are a few additions that allow external clients to register callback functions for size changes:
 ``` C++
@@ -84,9 +82,9 @@ public:
 
     // Added an additional function to API of the class
     template <typename F>
-    void AddSizeChangeCallback(F&& f)
+    void AddSizeChangeCallback(F cb)
     {
-        sizeCallbacks_.push_back(std::forward<F>(f));
+        sizeCallbacks_.push_back(cb);
     }
 
 private:
@@ -99,8 +97,8 @@ private:
      
         // Invoke callbacks manually
         if (oldSize != size_)
-            for (const auto& f : sizeCallbacks_)
-                f(size_);
+            for (const auto& cb : sizeCallbacks_)
+                cb(size_);
     }
 
     std::vector<std::function<void(int)>> sizeCallbacks_;
@@ -115,12 +113,12 @@ myEntity.AddSizeChangeCallback([] (int newSize) {
 });
 ```
 The code got even more complex.
-Instead of implementing the callback mechanism ourselves, we can use external libraries for that, for example `boost::signals2`, which handles storage and batch invocation of callbacks; but overall, it has no impact on the design.
+Instead of implementing the callback mechanism ourselves, we can use external libraries for that, for example `boost::signals2`, which handles storage and batch invocation of callbacks.
 
 In summary, the main issues with the solution so far are error-proneness, boilerplate code, complexity and API pollution.
 The source of these issues is the fact that change propagation must be handled by hand.
 
-#### Solution 4 - `react::Signal`
+### `react::Signal`
 
 This implementation solves all of the above mentioned problems:
 ``` C++
