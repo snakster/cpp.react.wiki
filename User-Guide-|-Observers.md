@@ -1,6 +1,6 @@
 * [Motivation](#motivation)
 * [Tutorials](#tutorials)
-  - [Using subject-bound observers](#using-subject-bound-observers)
+  - [Creating subject-bound observers](#creating-subject-bound-observers)
   - [Detaching observers manually](#detach-observers-manually)
   - [Using scoped observers](#using-scoped-observers)
   - [Observing temporary reactives](#observing-temporary-reactives)
