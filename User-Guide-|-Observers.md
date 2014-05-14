@@ -23,10 +23,9 @@ The following tutorials use this domain definition:
 REACTIVE_DOMAIN(D);
 ```
 
-## Using subject-bound observers
+## Creating subject-bound observers
 
-Tutorials in the previous sections already showed, that by default, observers are attached to the lifetime of the observed subject.
-Here's another demonstration of this behaviour:
+As tutorials in the previous sections have shown, by default observers are attached to the lifetime of the observed subject. Here's another demonstration of this behaviour:
 ``` C++
 #include "react/Event.h"
 
