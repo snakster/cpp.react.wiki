@@ -74,3 +74,5 @@ Parallel toposort can only advance to the next level after all updates of the cu
 </p>
 
 `op2` represents a computationally expensive operation, while `op1` finishes quickly. Nonetheless, the successor of `op1` can not be updated unless `op2` has completed as well, even though there's no dependency relation between the two.
+
+This means that toposort is well suited to parallelize wide and shallow graphs, but less so for deep graphs with multiple layers of heterogenous nodes. For this reason, other propagation engines should be preferred when it comes to parallelization.
