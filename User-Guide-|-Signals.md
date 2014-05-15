@@ -336,7 +336,7 @@ Does this also mean that internally `z` is only updated once?
 Not necessarily, but most engines are also _update-minimal_, which extends the previous guarantee to all reactive values,
 i.e. no reactive value is going to be updated more than once during a turn.
 
-Moving on the the actual topic of this tutorial, what if we want to change both operands at once?
+Returning to the topic of this tutorial, what if we want to change both operands at once?
 For
 ``` C++
 a <<= 2; // output: z changed to 6
