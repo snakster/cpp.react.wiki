@@ -27,4 +27,4 @@ Reference
 
 Examples
 ========
-* [Manual updates vs. Signals]()
+* [Manual updates vs. Signals](Examples-%7C-Manual-updates-vs.-Signals)
