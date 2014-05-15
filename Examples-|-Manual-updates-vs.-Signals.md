@@ -124,7 +124,7 @@ Instead of implementing the callback mechanism ourselves, we can use external li
 ``` C++
 #include <boost/signals2.hpp>
 
-class Shape
+class Entity
 {
 public:
     // ...
