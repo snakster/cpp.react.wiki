@@ -19,7 +19,7 @@ For each of the following tutorials, these two header files have to be included:
 ```
 
 `Signal.h` defines the signal functionality and `Domain.h` allows to define a new reactive domain.
-Purpose of the latter is explained later; for now, it suffices to know is that each reactive type (and that includes signals) is tagged with a domain.
+Purpose of the latter is explained later; for now, it suffices to know that each reactive type (and that includes signals) is tagged with a domain.
 
 A domain named `D` is defined like this:
 ``` C++
