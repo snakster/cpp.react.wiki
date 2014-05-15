@@ -16,11 +16,19 @@ An obvious solution would be adding a simple member function:
 int Size() const { return Width * Height; }
 ```
 This gets the job done, but whenever `Size()` is called, the calculation is repeated, even if the the dimensions did not change after the previous call.
+
 With this simple example that's fine, but let's assume calculating size is an expensive operation.
 We rather want to re-calculate it once after width or height have been changed, save the result, and return it in `Size()`.
+Furthermore, external clients should be able to react to changes of `Size`, so we need a mechanism to support that.
 
-### Manual change propagation
-Here's an implementation that does just that:
+In summary:
+
+1. Re-calculate size when it changes.
+2. Allow clients to react to size changes.
+
+
+# Manual implementation
+First, we handle re-calculation part:
 ``` C++
 class Entity
 {
@@ -62,16 +70,11 @@ myEntity.SetHeight(20);
 // Get size
 auto curSize = myEntity.Size();
 ```
-This adds quite a bit of boilerplate code and as usual when having to do things manually, we can make mistakes.
-
-What if more dependent attributes are added? Using the current approach, updates are manually triggered from the dependencies.
+This adds quite a bit of boilerplate code and as usual when having to do things manually, we can make mistakes. And what if more dependent attributes should added?
+Using the current approach, updates are manually triggered from the dependencies.
 This requires changing all dependencies when adding a new dependent values, which gets increasingly complex.
-More importantly, it's not an option, if the dependent values are not known yet or could be added and removed dynamically.
-To support this, we can use callbacks.
 
-### Callbacks
-
-Here are a few additions that allow external clients to register callback functions for size changes:
+Next, we add the code to handle the second requirement . To do this, we use callbacks:
 ``` C++
 #include <vector>
 
@@ -82,10 +85,12 @@ public:
 
     // Added an additional function to API of the class
     template <typename F>
-    void AddSizeChangeCallback(F cb)
+    void AddSizeChangeCallback(const F& cb)
     {
         sizeCallbacks_.push_back(cb);
     }
+
+    // ...
 
 private:
     // ...
@@ -102,6 +107,8 @@ private:
     }
 
     std::vector<std::function<void(int)>> sizeCallbacks_;
+
+    // ...
 };
 ```
 ``` C++
@@ -113,12 +120,42 @@ myEntity.AddSizeChangeCallback([] (int newSize) {
 });
 ```
 The code got even more complex.
-Instead of implementing the callback mechanism ourselves, we can use external libraries for that, for example `boost::signals2`, which handles storage and batch invocation of callbacks.
+Instead of implementing the callback mechanism ourselves, we can use external libraries for that, for example `boost::signals2`, which handles storage and batch invocation of callbacks:
+``` C++
+#include <boost/signals2.hpp>
 
+class Shape
+{
+public:
+    // ...
+
+    template <typename F>
+    void AddSizeChangeCallback(const F& f) { sizeSig_.connect(f); }
+
+    // ...
+
+private:
+    // ...
+
+    void updateSize()
+    {
+        auto oldSize = size_;
+        size_ = width_ * height_;
+        
+        if (oldSize != size_)
+            sizeSig_(size_);
+    }
+
+    boost::signals2::signal<void(int)> sizeSig_;
+
+    // ...
+};
+```
+This is not much different from the previous example.
 In summary, the main issues with the solution so far are error-proneness, boilerplate code, complexity and API pollution.
 The source of these issues is the fact that change propagation must be handled by hand.
 
-### `react::Signal`
+# Using reactive signals
 
 This implementation solves all of the above mentioned problems:
 ``` C++
