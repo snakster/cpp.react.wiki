@@ -185,6 +185,7 @@ The tutorials presented so far observed a single reactive, but we might need acc
 #include "react/Signal.h"
 #include "react/Event.h"
 #include "react/Observer.h"
+#include "react/ReactiveObject.h"
 
 using std::string;
 
@@ -198,12 +199,12 @@ class Employee : public ReactiveObject<D>
 
     Employee(const char* name, int years) :
         Name{ MakeVar(string(name)) },
-        Years{ years }
+        Years{ MakeVar(years) }
     {
         // Accessing Value() during a turn is not thread-safe!
         Observe(GotFired, [] {
             std::cout << Name.Value() << " was fired after working "
-                      << WorkYears.Value() << " for the company" << std::endl;
+                      << Years.Value() << " for the company" << std::endl;
         });
         Observe(GotPromoted, [] (const string& position) {
             std::cout << Name.Value() << " was promoted to "
@@ -213,7 +214,8 @@ class Employee : public ReactiveObject<D>
 }
 ```
 The problem with this code is that `Name` and/or `Years` might get changed in the same turn as the `GotFired` event is triggered.
-Because Value() is not thread-safe, this leads to potential data races and undefined behaviour.
+Because `Value()` is not thread-safe, this leads to potential data races and undefined behaviour.
+Even with single-threaded propagation, glitch-freedom is no longer guaranteed.
 
 To avoid this, we can pass additional signal dependencies to `Observe`:
 ``` C++
