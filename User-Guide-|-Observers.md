@@ -176,5 +176,63 @@ e2.Emit(); // output: Triggered!
 Here we utlize the fact that while `ObserverT` exists, it takes shared ownership of its subject.
 
 
+## Synchronized access to signal values
+
+The tutorials presented so far observed a single reactive, but we might need access to other data as well:
+``` C++
+#include <string>
+#include "react/Signal.h"
+#include "react/Event.h"
+#include "react/Observer.h"
+
+using std::string;
+
+class Employee : public ReactiveObject<D>
+{
+    VarSignalT<string>   Name;
+    VarSignalT<int>      Years;
+
+    EventSourceT<>       GotFired       = MakeEventSource();
+    EventSourceT<string> GotPromoted    = MakeEventSource<string>();
+
+    Employee(const char* name, int years) :
+        Name{ MakeVar(string(name)) },
+        Years{ years }
+    {
+        // Accessing Value() during a turn is not thread-safe!
+        Observe(GotFired, [] {
+            std::cout << Name.Value() << " was fired after working "
+                      << WorkYears.Value() << " for the company" << std::endl;
+        });
+        Observe(GotPromoted, [] (const string& position) {
+            std::cout << Name.Value() << " was promoted to "
+                      << position << std::endl;
+        });
+    }
+}
+```
+The problem with this code is that `Name` and/or `Years` might get changed in the same turn as the `GotFired` event is triggered.
+Because Value() is not thread-safe, this leads to potential data races and undefined behaviour.
+
+To avoid this, `Observe` supports additional signal dependencies as parameters:
+``` C++
+Observe(
+    GotFired,
+    [] (const string& name, int years) {
+        std::cout << name << " was fired after working " << years
+                  << " for the company" << std::endl;
+    },
+    Name, Years);
+Observe(
+    GotPromoted,
+    [] (const string& position, const string& name) {
+        std::cout << name << " was promoted to " << position << std::endl;
+    },
+    Name);
+```
+The current values of these extra dependencies are passed to observe are supplied as additional arguments to the observer functions.
+The observer takes shared ownership of the extra signals to prevent them from disappearing while it requires their values.
+Changes of these signals do NOT trigger a call of the observer function; only events from the observed event stream do.
+
 # Details
 TODO
