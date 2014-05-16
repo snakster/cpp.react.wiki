@@ -214,7 +214,7 @@ class Employee : public ReactiveObject<D>
 The problem with this code is that `Name` and/or `Years` might get changed in the same turn as the `GotFired` event is triggered.
 Because Value() is not thread-safe, this leads to potential data races and undefined behaviour.
 
-To avoid this, `Observe` supports additional signal dependencies as parameters:
+To avoid this, we can pass additional signal dependencies to `Observe`:
 ``` C++
 Observe(
     GotFired,
@@ -230,9 +230,9 @@ Observe(
     },
     Name);
 ```
-The current values of these extra dependencies are passed to observe are supplied as additional arguments to the observer functions.
-The observer takes shared ownership of the extra signals to prevent them from disappearing while it requires their values.
-Changes of these signals do NOT trigger a call of the observer function; only events from the observed event stream do.
+The current values of these extra dependencies are supplied as additional arguments to the observer function.
+The observer takes shared ownership of the extra signals to prevent them from disappearing as long it requires their values.
+Changes of these signals do **not** trigger a call of the observer function; only events from the observed event stream do.
 
 # Details
 TODO
