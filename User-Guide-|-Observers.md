@@ -4,6 +4,7 @@
   - [Detaching observers manually](#detach-observers-manually)
   - [Using scoped observers](#using-scoped-observers)
   - [Observing temporary reactives](#observing-temporary-reactives)
+  - [Synchronized access to signal values](#synchronized-access-to-signal-values)
 * [Details](#details)
 
 # Motivation
