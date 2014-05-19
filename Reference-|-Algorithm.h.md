@@ -42,7 +42,7 @@ namespace react
     Events<D,Token> OnChangedTo(const Signal<D,S>& target, V&& value);
 }
 ```
-### Iterate
+## Iterate
 ###### Syntax
 ``` C++
 // (1)
@@ -89,7 +89,7 @@ The signature of `func` should be equivalent to:
 * (2a) `S func(const E&, const S&, const TDepValues& ...)`
 * (2b) `void func(const E&, S&, const TDepValues& ...)`
 
-### Hold
+## Hold
 ###### Syntax
 ``` C++
 template
@@ -105,7 +105,7 @@ Signal<D,T> Hold(const Events<D,T>& events, V&& init);
 Creates a signal with an initial value `v = init`.
 For received event values `e1, e2, ... eN` in `events`, it is updated to `v = eN`.
 
-### Snapshot
+## Snapshot
 ###### Syntax
 ``` C++
 template
@@ -121,7 +121,7 @@ Signal<D,S> Snapshotconst Events<D,E>& trigger, const Signal<D,S>& target);
 Creates a signal with value `v = target.Value()`.
 The value is set on construction and updated **only** when receiving an event from `trigger`.
 
-### Monitor
+## Monitor
 ###### Syntax
 ``` C++
 template
@@ -135,7 +135,7 @@ Events<D,S> Monitor(const Signal<D,S>& target);
 ###### Semantics
 When `target` changes, emit the new value `e = target.Value()`.
 
-### Pulse
+## Pulse
 ###### Syntax
 ``` C++
 template
@@ -151,7 +151,7 @@ Events<D,S> Pulse(const Events<D,E>& trigger, const Signal<D,S>& target);
 Creates an event stream that emits `target.Value()` when receiving an event from `trigger`
 The values of the received events are irrelevant.
 
-### OnChanged
+## OnChanged
 ###### Syntax:
 ``` C++
 template
@@ -165,7 +165,7 @@ Events<D,EventToken> Changed(const Signal<D,S>& target);
 ###### Semantics
 Creates a token stream that emits when `target` is changed.
 
-### OnChangedTo
+## OnChangedTo
 ###### Syntax
 ``` C++
 template
