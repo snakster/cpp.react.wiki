@@ -5,14 +5,13 @@
 Contains various reactive operations to combine and convert signals and events.
 
 * [Functions](#functions)
-  - [Fold](#fold)
   - [Iterate](#iterate)
   - [Hold](#hold)
   - [Snapshot](#snapshot)
   - [Monitor](#monitor)
   - [Pulse](#pulse)
-  - [Changed](#changed)
-  - [ChangedTo](#changedto)
+  - [OnChanged](#onchanged)
+  - [OnChangedTo](#onchangedto)
 
 # Functions
 ###### Synopsis
@@ -21,7 +20,8 @@ namespace react
 {
     // Iteratively combines signal value with values from event stream
     Signal<D,S> Iterate(const Events<D,E>& events, V&& init, F&& func);
-    Signal<D,S> Iterate(const Events<D,E>& events, V&& init, SignalPack<D,TDepValues...> depPack, FIn&& func);
+    Signal<D,S> Iterate(const Events<D,E>& events, V&& init,
+                        const SignalPack<D,TDepValues...>& depPack, FIn&& func);
 
     // Hold the most recent event in a signal
     Signal<D,T> Hold(const Events<D,T>& events, V&& init);
@@ -42,9 +42,10 @@ namespace react
     Events<D,Token> OnChangedTo(const Signal<D,S>& target, V&& value);
 }
 ```
-#### Iterate
+### Iterate
 ###### Syntax
 ``` C++
+// (1)
 template
 <
     typename D,
@@ -53,8 +54,9 @@ template
     typename F,
     typename S = decay<V>::type
 >
-Signal<D,S> Iterate(const Events<D,E>& events, V&& init, F&& func); // (1)
+Signal<D,S> Iterate(const Events<D,E>& events, V&& init, F&& func); 
 
+// (2)
 template
 <
     typename D,
@@ -64,50 +66,30 @@ template
     typename ... TDepValues,
     typename S = decay<V>::type
 >
-Signal<D,S> Iterate(const Events<D,E>& events, V&& init, SignalPack<D,TDepValues...> depPack, F&& func); // (2)
+Signal<D,S> Iterate(const Events<D,E>& events, V&& init,
+                    const SignalPack<D,TDepValues...>& depPack, F&& func); 
 ```
 ###### Semantics
-Creates a signal with an initial value `v = init`.
+(1) Creates a signal with an initial value `v = init`.
 
-(1a) If the return type of `func` is `S`, for every received event `e` in `events`, `v` is updated to `v = func(e,v)`.
+- If the return type of `func` is `S`: For every received event `e` in `events`, `v` is updated to `v = func(e,v)`.
 
-* The signature of `func` should be equivalent to `S func(const E&, const S&)`.
-
-(1b) If the return type of `func` is `void`, for every received event `e` in `events`, `v` is passed by non-cost reference to `func(e,v)`, making it mutable.
+- If the return type of `func` is `void`: For every received event `e` in `events`, `v` is passed by non-cost reference to `func(e,v)`, making it mutable.
 This variant can be used if copying and comparing `S` is prohibitively expensive.
 Because the old and new values cannot be compared, updates will always trigger a change.
 
-* The signature of `func` should be equivalent to `void func(const E&, S&)`.
+(2) Similar to (1), but the synchronized values of signals in `depPack` are passed to `func` as additional arguments.
+  
+**NOTE:** Changes of signals in `depPack` do _not_ trigger an update - only received events do.
 
-(2a) Similar to (1a), but additional synchronized values of signals in `depPack` are passed to `func`.
+The signature of `func` should be equivalent to:
 
-* The signature of `func` should be equivalent to `S func(const E&, const S&, const TValues& ...)`.
+* (1a) `S func(const E&, const S&)`
+* (1b) `void func(const E&, S&)`
+* (2a) `S func(const E&, const S&, const TDepValues& ...)`
+* (2b) `void func(const E&, S&, const TDepValues& ...)`
 
-(2b) Similar to (1b), but additional synchronized values of signals in `depPack` are passed to `func`.
-
-* The signature of `func` should be equivalent to `void func(const E&, S&, const TValues& ...)`.
-
-#### Iterate
-###### Syntax
-``` C++
-template
-<
-    typename D,
-    typename V,
-    typename E,
-    typename F,
-    typename S = decay<V>::type
->
-Signal<D,S> Iterate(V&& init, const Events<D,E>& trigger, F&& func);
-```
-
-###### Semantics
-Creates a signal with an initial value `v = init`.
-For every received event in `events`, it is updated to `v = func(v)`.
-
-The signature of `func` should be equivalent to `S func(const S&)`.
-
-#### Hold
+### Hold
 ###### Syntax
 ``` C++
 template
@@ -116,14 +98,14 @@ template
     typename V,
     typename T = decay<V>::type
 >
-Signal<D,T> Hold(V&& init, const Events<D,T>& events);
+Signal<D,T> Hold(const Events<D,T>& events, V&& init);
 ```
 
 ###### Semantics
 Creates a signal with an initial value `v = init`.
 For received event values `e1, e2, ... eN` in `events`, it is updated to `v = eN`.
 
-#### Snapshot
+### Snapshot
 ###### Syntax
 ``` C++
 template
@@ -132,14 +114,14 @@ template
     typename S,
     typename E
 >
-Signal<D,S> Snapshot(const Signal<D,S>& target, const Events<D,E>& trigger);
+Signal<D,S> Snapshotconst Events<D,E>& trigger, const Signal<D,S>& target);
 ```
 
 ###### Semantics
 Creates a signal with value `v = target.Value()`.
 The value is set on construction and updated **only** when receiving an event from `trigger`.
 
-#### Monitor
+### Monitor
 ###### Syntax
 ``` C++
 template
@@ -153,7 +135,7 @@ Events<D,S> Monitor(const Signal<D,S>& target);
 ###### Semantics
 When `target` changes, emit the new value `e = target.Value()`.
 
-#### Pulse
+### Pulse
 ###### Syntax
 ``` C++
 template
@@ -162,14 +144,14 @@ template
     typename S,
     typename E
 >
-Events<D,S> Pulse(const Signal<D,S>& target, const Events<D,E>& trigger);
+Events<D,S> Pulse(const Events<D,E>& trigger, const Signal<D,S>& target);
 ```
 
 ###### Semantics
 Creates an event stream that emits `target.Value()` when receiving an event from `trigger`
 The values of the received events are irrelevant.
 
-#### Changed
+### OnChanged
 ###### Syntax:
 ``` C++
 template
@@ -181,9 +163,9 @@ Events<D,EventToken> Changed(const Signal<D,S>& target);
 ```
 
 ###### Semantics
-Creates a token event stream that emits when `target` is changed.
+Creates a token stream that emits when `target` is changed.
 
-#### ChangedTo
+### OnChangedTo
 ###### Syntax
 ``` C++
 template
@@ -196,5 +178,6 @@ Events<D,EventToken> ChangedTo(const Signal<D,S>& target, V&& value);
 ```
 
 ###### Parameters
-Creates a token event stream that emits when `target` is changed and `target.Value() == value`.
+Creates a token stream that emits when `target` is changed and `target.Value() == value`.
+
 `V` and `S` should be comparable with `==`.
