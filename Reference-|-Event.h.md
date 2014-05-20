@@ -321,7 +321,7 @@ TempEvents<D,E,/*unspecified*/>
 ###### Semantics
 For every event `e` in `source`, emit `e` if `func(e) == true`.
 
-`func` should have a signature equivalent to `bool func(const E&)`
+The signature of `func` should be equivalent to `bool func(const E&)`.
 
 ## Transform
 ###### Syntax
