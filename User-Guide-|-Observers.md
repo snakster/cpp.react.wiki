@@ -81,7 +81,7 @@ void testFunc()
 {
     auto trigger = D::MakeEventSource();
 
-    D::ObserverT obs = Observe(trigger, [] {
+    D::ObserverT obs = Observe(trigger, [] (Token) {
         std::cout << "Triggered!" << std::endl;
     });
 
@@ -111,7 +111,7 @@ void testFunc()
     {
         D::ScopedObserverT scopedObs
         {
-            Observe(trigger, [] {
+            Observe(trigger, [] (Token) {
                 std::cout << "Triggered!" << std::endl;
             })
         };
@@ -141,7 +141,7 @@ void testFunc()
     auto e1 = D::MakeEventSource();
     auto e2 = D::MakeEventSource();
 
-    Observe(e1 | e2, [] {
+    Observe(e1 | e2, [] (Token) {
         std::cout << "Triggered!" << std::endl;
     });
 
@@ -167,7 +167,7 @@ e2.Emit(); // output: Triggered!
 
 #### Method 2
 ``` C++
-auto obs = Observe(e1 | e2, [] {
+auto obs = Observe(e1 | e2, [] (Token) {
     std::cout << "Triggered!" << std::endl;
 });
 
@@ -202,11 +202,11 @@ class Employee : public ReactiveObject<D>
         Years{ MakeVar(years) }
     {
         // Accessing Value() during a turn is not thread-safe!
-        Observe(GotFired, [] {
+        Observe(GotFired, [] (Token) {
             std::cout << Name.Value() << " was fired after working "
                       << Years.Value() << " for the company" << std::endl;
         });
-        Observe(GotPromoted, [] (const string& position) {
+        Observe(GotPromoted, [] (Token, const string& position) {
             std::cout << Name.Value() << " was promoted to "
                       << position << std::endl;
         });
@@ -222,7 +222,7 @@ To avoid this, we can pass additional signal dependencies to `Observe`:
 Observe(
     GotFired,
     With(name, Years),
-    [] (const string& name, int years) {
+    [] (Token, const string& name, int years) {
         std::cout << name << " was fired after working " << years
                   << " for the company" << std::endl;
     });
