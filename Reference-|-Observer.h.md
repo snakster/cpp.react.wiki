@@ -4,6 +4,15 @@
 ### Summary
 Contains the observer template classes and functions.
 
+* [Classes](#classes)
+  - [Observer](#observer)
+  - [ScopedObserver](#scopedobserver)
+  - [TempSignal](#tempsignal)
+* [Functions](#functions)
+  - [Observe](#observe)
+  - [DetachAllObservers](#detachallobservers)
+  - [DetachThisObserver](#detachthisobserver)
+
 # Classes
 
 ## Observer
@@ -46,8 +55,24 @@ public:
 
 # Functions
 
-#### DetachAllObservers
+## Observe
+###### Syntax
+``` C++
+// (1)
+template
+<
+    typename D,
+    typename S,
+    typename F
+>
+Observer<D> Observe(const Signal<D,S>& subject, F&& func);
+```
 
+###### Semantics
+When the signal value `s` of `subject` changes, `func(s)` is called.
+The signature of `func` should be equivalent to `void func(S)`.
+
+## DetachAllObservers
 ###### Description
 Detaches all observers from the given subject.
 
@@ -60,10 +85,9 @@ void DetachAllObservers(const TSubject& subject)
 ###### Semantics
 Removes all registered observers for `subject`.
 
-**Note: Calling `Detach` on an observer that has already been detached with this function results in undefined behavior.**
+**NOTE**: Calling `Detach` on an observer that has already been detached with this function results in undefined behavior.
 
-#### DetachThisObserver
-
+## DetachThisObserver
 ###### Description
 Detaches the currently active observer.
 
@@ -73,6 +97,7 @@ void DetachThisObserver();
 ```
 
 ###### Semantics
-This function can be called in an observer callback function to detach it. It is thread-safe. Calling it outside of an observer callback results in undefined behavior.
+This function can be called in an observer callback function to detach it. It is thread-safe.
+Calling it outside of an observer callback results in undefined behavior.
 
-**Note: Calling `Detach` on an observer that has already been detached with this function results in undefined behavior.**
+**NOTE**: Calling `Detach` on an observer that has already been detached with this function results in undefined behavior.
