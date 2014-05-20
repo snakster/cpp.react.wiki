@@ -1,7 +1,7 @@
 * [Motivation](#motivation)
 * [Tutorials](#tutorials)
   - [Hello World](#hello-world)
-  - [Merging events](#combining-events)
+  - [Merging event streams](#merging-event-streams)
   - [Filtering events](#filtering-events)
   - [Transforming events](#transforming-events)
   - [Changing multiple inputs](#changing-multiple-inputs)
@@ -72,7 +72,7 @@ helloWorldTrigger.Emit();
 Internally, the value transported by token streams is of type `Token`, hence an unnamed argument of this type was used for the lambda.
 Earlier versions of the API allowed to omit the event argument completely if it's a token, but for consistency reasons it always has to be declared now.
 
-## Combining events
+## Merging event streams
 
 ## Filtering events
 
