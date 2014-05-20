@@ -106,12 +106,13 @@ public:
 ```
 ``` C++
 Counter myCounter;
-myCounter.Increment.Emit();
-myCounter.Increment.Emit();
-myCounter.Increment.Emit();
+myCounter.Increment();
+myCounter.Increment();
+myCounter.Increment();
 
 std::cout << myCounter.Count() << std::endl; // output: 3
-// Note: Using shorter operator() instead of .Value()
+
+// Note: Using function-style operator() instead of .Emit() and .Value()
 ```
 If you are familar with functional programming, then `Iterate` is semantically equivalent to the higher order function Fold.
 In this example, it creates a signal that is initialized with zero. For every received increment event, the given function is called with the event value (a token in this case) and the current value of the signal. The return value of the function is then used as the new signal value.
