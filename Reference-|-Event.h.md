@@ -216,7 +216,7 @@ void operator()(const E& e) const;
 void operator()(E&& e) const;
 
 template <class = enable_if<is_same<E,Token>::value>::type>
-void Emit() const;
+void operator() const;
 ```
 
 ###### Semantics
