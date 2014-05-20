@@ -146,9 +146,11 @@ Employee    alice{ company1 };
 We want to create an observer of the name of Alice's company, instead of the company itself like before.
 This might work:
 ``` C++
-alice.MyCompany.Value().Name.Observe([] (const string& name) {
-    std::cout << "Alice works for " << name << std::endl;
-});
+Observe(
+    alice.MyCompany.Value().Name,
+    [] (const string& name) {
+        std::cout << "Alice works for " << name << std::endl;
+    });
 ```
 But the following input reveals a problem:
 ``` C++
@@ -164,14 +166,15 @@ This is enabled by the `REACTIVE_REF` macro:
 ``` C++
 D::SignalT<string> myCompanyName = REACTIVE_REF(alice.MyCompany, Name);
 
-myCompanyName.Observe([] (const string& name) {
+Observe(myCompanyName, [] (const string& name) {
     std::cout << "Alice works for " << name << std::endl;
 });
 ```
 The intermediate signal can be avoided, but then the observer handle has to be kept in scope instead:
 ``` C++
-D::ObserverT obs = REACTIVE_REF(alice.MyCompany, Name)
-    .Observe([] (const string& name) {
+D::ObserverT obs = Observe(
+    REACTIVE_REF(alice.MyCompany, Name),
+    [] (const string& name) {
         std::cout << "Alice works for " << name << std::endl;
     });
 ```
