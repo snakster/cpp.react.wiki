@@ -12,7 +12,6 @@ Contains the signal template classes and functions.
   - [MakeVar](#makevar)
   - [MakeSignal](#makesignal)
   - [Flatten](#flatten)
-  - [Observe](#observe)
 * [Operators](#operators)
 
 # Classes
@@ -55,9 +54,6 @@ namespace react
 
         // Equivalent to react::Flatten(*this)
         S Flatten() const;
-
-        // Equivalent to react::Observe(*this, f)
-        Observer<D> Observe(F&& f) const;
     };
 }
 ```
@@ -291,22 +287,6 @@ Signal<D,T> Flatten(const Signal<D,Signal<D,T>>& other);
 ###### Semantics
 TODO
 
-#### Observe
-###### Syntax
-``` C++
-template
-<
-    typename D,
-    typename S,
-    typename F
->
-Observer<D> Observe(const Signal<D,S>& subject, F&& func);
-```
-
-###### Semantics
-When the signal value `s` of `subject` changes, `func(s)` is called.
-The signature of `func` should be equivalent to `void func(S)`.
-
 # Operators
 
 ###### Synopsis
@@ -331,9 +311,14 @@ namespace react
     //
     // Overloaded binary operators
     //      Arithmetic:     +   -   *   /   %
+    //      Bitwise:        &   |   ^
     //      Comparison:     ==  !=  <   <=  >   >=
     //      Logical:        &&  ||
     //
+    // NOT overloaded:
+    //      Bitwise shift:  <<  >>
+    //
+
 
     // <Signal> BIN_OP <Signal>
     TempSignal<D,S,/*unspecified*/>
@@ -372,5 +357,4 @@ namespace react
         BIN_OP(TLeftVal&& lhs,
                TempSignal<D,TRightVal,/*unspecified*/>&& rhs);
 }
-    
 ```
