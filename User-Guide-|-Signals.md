@@ -44,7 +44,7 @@ But the example is not very reactive so far, so let's make it more interesting.
 We define a `VarSignal` for each word and create a signal that concatenates them:
 ``` C++
 // The concat function
-string concatFunc(const string& first, const string& second) {
+string concatFunc(string first, string second) {
     return first + string(" ") + second;
 };
 ```
@@ -83,7 +83,7 @@ The `With` utility function creates a `SignalPack` from a variable number of giv
 Signals are usually wrapped in `SignalPack` instead of passing them directly.
 This allows them to be put in front of the function, which is more readable when used with lambdas:
 ``` C++
-MakeSignal(With(firstWord,secondWord), [] (const string& first, const string& second) {
+MakeSignal(With(firstWord,secondWord), [] (string first, string second) {
     return first + string(" ") + second;
 });
 ```
