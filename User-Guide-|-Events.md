@@ -8,10 +8,15 @@
 * [Details](#details)
 
 # Motivation
-TODO
+The previously introduced signals revolve around change propagation of persistent data, but those are not the only types events that exist in a program.
+Button presses or the resize of a window are not something that is meant to be stored; they should rather should trigger certain actions.
+
+When implemented with basic callback registries, things get difficult as soon as actions can no longer be attributed to a single event cause, but happen under more complex conditions.
+This problem is resolved by introducing event streams as first class objects. As such, they can be composed, merged, filtered or transformed.
+
+The underlying propagation engine is the same as used for signals, thus offering the same benefits of scalable updating and implicit parallelization.
 
 # Tutorials
-
 For each of the following tutorials, these two header files have to be included:
 ``` C++
 #include "react/Domain.h"
@@ -64,6 +69,8 @@ Observe(helloWorldTrigger, [] (Token) {
 
 helloWorldTrigger.Emit();
 ```
+Internally, the value transported by token streams is of type `Token`, hence an unnamed argument of this type was used for the lambda.
+Earlier versions of the API allowed to omit the event argument completely if it's a token, but for consistency reasons it always has to be declared now.
 
 ## Combining events
 
