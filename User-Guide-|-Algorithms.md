@@ -1,15 +1,15 @@
 * [Motivation](#motivation)
 * [Tutorials](#tutorials)
-  - [Holding the most recent event](#holding-the-most-recent-event)
-  - [Monitoring signal changes](#monitoring-signal-changes)
+  - [Converting events to signals](#converting-events-to-signals)
+  - [Converting signals to events](#converting-signals-to-events)
   - [Combining events and signals](#combining-events-and-signals)
 * [Details](#details)
 
 # Motivation
-To be able to tackle complex tasks with signals and events, more reactive operations are required. These include:
+To be able to handle complex tasks with signals and events, more reactive operations are required. These include:
 
 * Transformations between signals and events;
-* Mechanisms to incrementally change signal state.
+* A mechanism to incrementally modify signal state as a result of events.
 
 # Tutorials
 
@@ -21,8 +21,10 @@ The following tutorials use this domain definition:
 REACTIVE_DOMAIN(D);
 ```
 
-## Holding the most recent event
+## Converting events to signals
+The semantics of this conversion are to hold on to the most recent event and store it as a signal.
 
+This is accomplished with `Hold`:
 ``` C++
 #include "react/Signal.h"
 #include "react/Event.h"
@@ -33,13 +35,13 @@ class Sensor : public ReactiveObject<D>
 {
 public:
     EventSourceT<int>   Samples     = MakeEventSource<int>();
-    Signal<int>         LastSample  = Hold(Samples);
+    SignalT<int>        LastSample  = Hold(Samples);
 };
 ```
 ``` C++
 Sensor mySensor;
 
-mySensor.LastSample.Observe([] (int v) {
+Observe(mySensor.LastSample, [] (int v) {
     std::cout << v << std::endl;
 });
 
@@ -53,10 +55,12 @@ D::DoTransaction([&] {
 }); // output: 22
 ```
 
-## Monitoring signal changes
+## Converting signals to events
+The semantics of this conversion are to generate an event stream of changed signal values.
+This is similar to what we already did with signal observers, which react to value changes.
+The difference is that rather than applying side-effects, the changed value is forwarded as an event instead, so it can be processed further in the reactive system.
 
-Observers allow to apply side-effects in reaction to signal changes, but what if these change events should be processed in the reactive system instead?
-For this purpose, we use `Monitor` to generate an event stream of changes:
+The function to do this is `Monitor`:
 ``` C++
 #include "react/Signal.h"
 #include "react/Event.h"
@@ -66,10 +70,10 @@ For this purpose, we use `Monitor` to generate an event stream of changes:
 class Employee : public ReactiveObject<D>
 {
 public:
-    VarSignal<string>   Name    = MakeVar(string("Bob"));
-    VarSignal<int>      Salary  = MakeVar(3000);
+    VarSignalT<string>   Name    = MakeVar(string("Bob"));
+    VarSignalT<int>      Salary  = MakeVar(3000);
 
-    Events<int>         SalaryChanged = Monitor(Salary);
+    EventsT<int>         SalaryChanged = Monitor(Salary);
 };
 ```
 
@@ -79,10 +83,10 @@ Employee bob;
 
 Observe(
     bob.SalaryChanged,
+    With(bob.Name),
     [] (int newSalary, const string& name) {
         std::cout << name << " now earns " << newSalary << std::endl;
-    },
-    bob.Name);
+    });
 ```
 
 ## Combining events and signals
@@ -98,8 +102,8 @@ class EventCounter : public ReactiveObject<D>
 public:
     EventSourceT<>  Trigger = MakeEventSource();
     
-    Signal<int>     Counter =
-        Iterate(0, Trigger, [] (int oldCount) {
+    SignalT<int>    Counter =
+        Iterate(Trigger, 0, [] (Token, int oldCount) {
             return oldCount + 1;
         });
 };
