@@ -58,7 +58,7 @@ We create a second version of the "Hello world" program to demonstrate this:
 D::EventSourceT<> helloWorldTrigger = D::MakeEventSource();
 ```
 ``` C++
-Observe(helloWorldTrigger, [] {
+Observe(helloWorldTrigger, [] (Token) {
     std::cout << "Hello world" << std::endl;
 });
 
