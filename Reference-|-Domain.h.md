@@ -51,10 +51,6 @@ namespace react
         // Equivalent to react::MakeVar<D>(value)
         static VarSignalT<S> MakeVar(V&& value);
 
-        // Equivalent to react::MakeSignal<D>(func, args ...)
-        static TempSignal<D,S,/*unspecified*/>
-            MakeSignal(F&& func, const SignalT<TArgs>& ... args);
-
         // Equivalent to react::MakeEventSource<D,E>()
         static EventSourceT<E> MakeEventSource();
 
@@ -106,7 +102,7 @@ TODO
 
 # Macros
 
-#### REACTIVE_DOMAIN
+## REACTIVE_DOMAIN
 ###### Syntax
 ``` C++
 REACTIVE_DOMAIN(name, ...)
