@@ -7,14 +7,14 @@
 * [Details](#details)
 
 # Motivation
-Many individual pieces of data found in a program are interdependent, i.e. A is calculated using B and C, thus depending on them.
+Changes of the program state usually don't happen in isolatation, but are rather the result of data interdependencies.
 In modern software, changes are usually are triggered externally, for instance as a result of user interaction.
 The program has to be able to react to such changes and propagate them to dependent data, so it can be updated based on the new inputs.
 
 Implementing this propagation manually is tedious and error-prone.
 If callback mechanisms are required, things get even worse due to the mix of an inverted control flow and the use of side effects.
 
-Signals provide an abstraction in the form of _reactive_ values that automatically update themselves when one of their dependents changed.
+Signals provide an abstraction in the form of _reactive_ values that automatically update themselves when their dependencies have changed.
 Each signal is defined as a function that takes its input values as arguments.
 An underlying runtime engine automatically takes care of the propagation.
 Since the engine has the "whole picture", it can schedule updates more efficiently, so that:
@@ -26,7 +26,6 @@ Since the engine has the "whole picture", it can schedule updates more efficient
 It can even implicitly parallelize the updates, while automatically taking care of thread-safety and effective utilization.
 
 # Tutorials
-
 For each of the following tutorials, these two header files have to be included:
 ``` C++
 #include "react/Domain.h"
