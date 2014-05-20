@@ -32,7 +32,7 @@ public:
     Observer();
     Observer(Observer&& other);
 
-    bool IsValid() const
+    bool IsValid() const;
 
     void Detach();
 };
@@ -54,6 +54,23 @@ public:
 ```
 
 # Functions
+###### Synopsis
+``` C++
+namespace react
+{
+    // Creates an observer of the given signal
+    Observer<D> Observe(const Signal<D,S>& subject, F&& func);
+    Observer<D> Observe(const Events<D,E>& subject, F&& func);
+    Observer<D> Observe(const Events<D,E>& subject,
+                        const SignalPack<D,TDepValues...>& depPack, F&& func);
+
+    // Detaches all observers from the given subject
+    void DetachAllObservers(const TSubject& subject);
+
+    // Marks the currently active observer for detach after this turn
+    void DetachThisObserver();
+}
+```
 
 ## Observe
 ###### Syntax
@@ -66,16 +83,44 @@ template
     typename F
 >
 Observer<D> Observe(const Signal<D,S>& subject, F&& func);
+
+// (2)
+template
+<
+    typename D,
+    typename E,
+    typename F
+>
+Observer<D> Observe(const Events<D,E>& subject, F&& func);
+
+// (3)
+template
+<
+    typename D,
+    typename F,
+    typename E,
+    typename ... TDepValues
+>
+Observer<D> Observe(const Events<D,E>& subject,
+                    const SignalPack<D,TDepValues...>& depPack, F&& func);
 ```
 
 ###### Semantics
-When the signal value `s` of `subject` changes, `func(s)` is called.
-The signature of `func` should be equivalent to `void func(S)`.
+(1) When the signal value `s` of `subject` changes, `func(s)` is called.
+
+(2) For every event `e` in `subject`, `func(e)` is called.
+
+(3) Similar to (2), but the synchronized values of signals in `depPack` are passed to `func` as additional arguments.
+
+NOTE: Changes of signals in `depPack` do not trigger an update - only received events do.
+
+The signature of `func` should be equivalent to:
+
+* (1) `void func(const S&)`
+* (2) `void func(const E&)`
+* (3) `void func(const E&, const TDepValues& ...)`
 
 ## DetachAllObservers
-###### Description
-Detaches all observers from the given subject.
-
 ###### Syntax
 ``` C++
 template <typename TSubject>
@@ -88,16 +133,17 @@ Removes all registered observers for `subject`.
 **NOTE**: Calling `Detach` on an observer that has already been detached with this function results in undefined behavior.
 
 ## DetachThisObserver
-###### Description
-Detaches the currently active observer.
-
 ###### Syntax
 ``` C++
 void DetachThisObserver();
 ```
 
 ###### Semantics
-This function can be called in an observer callback function to detach it. It is thread-safe.
-Calling it outside of an observer callback results in undefined behavior.
+This function can be called in an observer callback function to mark it for detach.
+Calling it outside of an observer callback has no effect.
+
+The detach does not happen immediately, but only after the current turn is complete.
+This means that the observer might still be called for additional events.
+To prevent this, a stateful functor has to be used as callback.
 
 **NOTE**: Calling `Detach` on an observer that has already been detached with this function results in undefined behavior.
