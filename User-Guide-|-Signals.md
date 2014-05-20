@@ -14,7 +14,7 @@ The program has to be able to react to such changes and propagate them to depend
 Implementing this propagation manually is tedious and error-prone.
 If callback mechanisms are required, things get even worse due to the mix of an inverted control flow and the use of side effects.
 
-Signals provide an abstraction in the form of _reactive_ values that automatically update themselves when their dependencies have changed.
+Signals provide an abstraction in the form of reactive values that automatically update themselves when their dependencies have changed.
 Each signal is defined as a function that takes its input values as arguments.
 An underlying runtime engine automatically takes care of the propagation.
 Since the engine has the "whole picture", it can schedule updates more efficiently, so that:
