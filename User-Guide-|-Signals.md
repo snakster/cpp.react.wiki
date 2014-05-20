@@ -53,8 +53,8 @@ string concatFunc(const string& first, const string& second) {
 D::VarSignalT<string>   firstWord  = D::MakeVar(string("Change"));
 D::VarSignalT<string>   secondWord = D::MakeVar(string("me!"));
 
-// A signal that concats both words
-D::SignalT<string>      bothWords  = MakeSignal(concatFunc, firstWord, secondWord);
+// A signal that concatenates both words
+D::SignalT<string>      bothWords  = MakeSignal(With(firstWord,secondWord), concatFunc);
 ```
 ``` C++
 #include <iostream>
@@ -79,49 +79,45 @@ The value type of the created signal matches the return type of the function.
 In this concrete example, the value of `bothWords` is internally set by calling `concatFunc(firstWord.Value(), secondWord.Value())`.
 This happens to set the initial value. and when `firstWord` or `secondWord` have been changed.
 
-`MakeSignal(concatFunc, firstWord, secondWord)` looks natural, but if we directly pass a lambda, it gets clunky:
+The `With` utility function creates a `SignalPack` from a variable number of given signals. For a single dependency signal, it can be omitted.
+Signals are usually wrapped in `SignalPack` instead of passing them directly.
+This allows them to be put in front of the function, which is more readable when used with lambdas:
 ``` C++
-MakeSignal([] (const string& first, const string& second) {
+MakeSignal(With(firstWord,secondWord), [] (const string& first, const string& second) {
     return first + string(" ") + second;
-}, firstWord, secondWord);
+});
 ```
-
-Here's an alternative syntax, using overloaded comma and `->*` operators:
-``` C++
-auto bothWords = (firstWord, secondWord) ->*
-    [] (const string& first, const string& second) {
-        return first + string(" ") + second;
-    };
-```
-Here, `auto` is used under the assumption the context allows for it.
-On the left hand side of the `->*` operator are the signals that provide their values as arguments to function on the right hand side.
+The `Width(...), func` construct will appear frequently in other parts of the API.
 
 This can be made even more concise, because the body of `concatFunc` consists of operators only:
 ``` C++
 D::SignalT<string> bothWords = firstWord + string(" ") + secondWord;
 ```
+
+Most unary and binary operators (see Reference for details) are overloaded to automatically _lift_ expressions with a signal operand to create new signals.
+
 The definition of `bothWords` now essentially is the body of the function used to calculate it.
-This example will be revisited in the details section to explain what exactly is going on to make this work.
+This example will be revisited in the details section to explain what exactly is going on behind the scenes.
 
 ## Reacting to value changes
 
 Here's a signal that computes the absolute value of an integer:
 ``` C++
 D::VarSignalT<int> x    = D::MakeVar(1);
-D::SignalT<int>    xAbs = x ->* [] (int x) { return std::abs(x); };
+D::SignalT<int>    xAbs = MakeSignal(x, [] (int x) { return std::abs(x); };
 // Note: There exist several overloads for std::abs().
-// Otherwise, `x ->* &std::abs` would have worked, too.
+// Otherwise, using &std::abs` would have worked, too.
 ```
 We want to print out the current value of `xAbs` after every change.
 `xAbs.Value()` allows to get the current value at any time, but constantly polling that is not feasible.
 Technically, we could add the output during the computation itself:
 ``` C++
-D::SignalT<int> xAbs = x ->* [] (int x) {
+D::SignalT<int> xAbs = MakeSignal(x, [] (int x) {
     auto result = std::abs(x);
     // Note: Don't actually do this, it's wrong.
     std::cout << "xAbs changed to " << result << std::endl;
     return result;
-};
+});
 ```
 This is problematic, because now the function to compute `xAbs` is no longer a pure function.
 In general, a function used to calculate a signal value should do only that; it should not cause side effects or depend on values other than its arguments.
@@ -130,7 +126,7 @@ This makes it easier to reason about the program behavior, and more importantly,
 That being said, we do need to print out the value _somewhere_, just not in the function that computes it.
 Instead, we create an observer of `xAbs`:
 ``` C++
-xAbs.Observe([] (int newValue) {
+Observe(xAbs, [] (int newValue) {
     std::cout << "xAbs changed to " << newValue << std::endl;
 });
 ```
@@ -186,16 +182,16 @@ D::SignalT<int> prod = a * b;
 
 // Stringified expressions
 D::SignalT<string> sumExpr =
-    (a,b) ->* std::bind(
-        makeExprStr, std::placeholders::_1, std::placeholders::_2, "+");
+    MakeSignal(With(a,b), std::bind(
+        makeExprStr, std::placeholders::_1, std::placeholders::_2, "+"));
 
 D::SignalT<string> diffExpr =
-    (a,b) ->* std::bind(
-        makeExprStr, std::placeholders::_1, std::placeholders::_2, "-");
+    MakeSignal(With(a,b), std::bind(
+        makeExprStr, std::placeholders::_1, std::placeholders::_2, "-"));
 
 D::SignalT<string> prodExpr =
-    (a,b) ->* std::bind(
-        makeExprStr, std::placeholders::_1, std::placeholders::_2, "*");
+    MakeSignal(With(a,b), std::bind(
+        makeExprStr, std::placeholders::_1, std::placeholders::_2, "*"));
 
 // Helper function
 PairT makeExprPair(const string& s, int v)
@@ -204,16 +200,15 @@ PairT makeExprPair(const string& s, int v)
 }
 
 // The final vector
-D::SignalT<vector<PairT>> expressions =
-    (
-        (sumExpr, sum)   ->* &makeExprPair,
-        (diffExpr, diff) ->* &makeExprPair,
-        (prodExpr, prod) ->* &makeExprPair
-    )
-    ->* [] (const PairT& sumP, const PairT& diffP, const PairT& prodP)
-    {
+D::SignalT<vector<PairT>> expressions = MakeSignal(
+    With(
+        MakeSignal(With(sumExpr, sum),   &makeExprPair),
+        MakeSignal(With(diffExpr, diff), &makeExprPair),
+        MakeSignal(With(prodExpr, prod), &makeExprPair)
+    ),
+    [] (const PairT& sumP, const PairT& diffP, const PairT& prodP) {
         return vector<PairT>{ sumP, diffP, prodP};
-    };
+    });
 ```
 This is essentially a purely functional approach.
 One issue is that all the intermediate helper signals are exposed, even if we are only interested in `expressions`.
@@ -234,28 +229,27 @@ auto createExpressionSignal(const Signal<D,int>& a,
 
     // Inside a function, we can use auto
     auto sumExpr =
-        (a,b) ->* std::bind(makeExprStr, _1, _2, "+");
+        MakeSignal(With(a,b), std::bind(makeExprStr, _1, _2, "+"));
 
     auto diffExpr =
-        (a,b) ->* std::bind(makeExprStr, _1, _2, "-");
+        MakeSignal(With(a,b), std::bind(makeExprStr, _1, _2, "-"));
 
     auto prodExpr =
-        (a,b) ->* std::bind(makeExprStr, _1, _2, "*");
+        MakeSignal(With(a,b), std::bind(makeExprStr, _1, _2, "*"));
 
     auto makeExprPair = [] (const string& s, int v) {
         return std::make_pair(s, v);
     };
 
-    return
-        (
-            (sumExpr, a + b) ->* makeExprPair,
-            (diffExpr, a - b) ->* makeExprPair,
-            (prodExpr, a * b) ->* makeExprPair
-        )
-        ->* [] (const PairT& sumP, const PairT& diffP, const PairT& prodP)
-        {
+    return MakeSignal(
+        With(
+            MakeSignal(With(sumExpr,  a + b), &makeExprPair),
+            MakeSignal(With(diffExpr, a - b), &makeExprPair),
+            MakeSignal(With(prodExpr, a * b), &makeExprPair)
+        ),
+        [] (const PairT& sumP, const PairT& diffP, const PairT& prodP) {
             return vector<PairT>{ sumP, diffP, prodP };
-        };
+        });
 }
 ```
 ``` C++
@@ -285,7 +279,7 @@ D::VarSignalT<int> a = D::MakeVar(1);
 D::VarSignalT<int> b = D::MakeVar(2);
 
 // The final vector
-D::SignalT<vector<PairT>> expressions = (a,b) ->* [] (int a, int b) {
+D::SignalT<vector<PairT>> expressions = MakeSignal(With(a,b), [] (int a, int b) {
     vector<PairT> result;
 
     result.push_back(
@@ -304,7 +298,7 @@ D::SignalT<vector<PairT>> expressions = (a,b) ->* [] (int a, int b) {
             a * b));
 
     return result;
-};
+});
 ```
 The result is the same, and of the 3 versions, this one is probably the best. In the details section the performance implications between version 2 and 3 are discussed further.
 
@@ -320,7 +314,7 @@ D::Signal<int>     y = a + b;
 D::Signal<int>     z = x + y;
 ```
 ``` C++
-z.Observe([] (int newValue) {
+Observe(z, [] (int newValue) {
     std::cout << "z changed to " << newValue << std::endl;
 });
 
