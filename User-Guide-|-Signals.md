@@ -23,7 +23,7 @@ Since the engine has the "whole picture", it can schedule updates more efficient
 * intermediate results are cached to avoid redundant calculations;
 * no glitches will occur (i.e. inconsistent sets of input values).
 
-It can even implicitly parallelize the updates, while automatically taking care of thread-safety and effective utilization.
+It can even implicitly parallelize the updates, while automatically taking care of thread-safety and effective utilization of available parallel hardware.
 
 # Tutorials
 For each of the following tutorials, these two header files have to be included:
