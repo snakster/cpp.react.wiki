@@ -10,7 +10,7 @@
 To be able to handle complex tasks with signals and events, more reactive operations are required. These include:
 
 * Transformations between signals and events;
-* A mechanism to incrementally modify signal state as a result of events.
+* mechanisms to incrementally modify signal state as a result of events.
 
 # Tutorials
 
