@@ -24,13 +24,13 @@ Contains the event stream template classes and functions.
 ## EventToken
 
 ###### Description
-This class is used as value type of token event streams, which emit events without any value other than the fact that they occurred.
+This class is used as value type of token streams, which emit events without any value other than the fact that they occurred.
 
 ###### Definition
 ``` C++
 namespace react
 {
-    enum class EventToken { token };
+    enum class Token { value };
 }
 ```
 
@@ -50,7 +50,7 @@ namespace react
     template
     <
         typename D,
-        typename E = EventToken
+        typename E = Token 
     >
     class Events
     {
@@ -89,7 +89,7 @@ namespace react
 <table>
 <tr>
 <td>E</td>
-<td>Event value type. Aliased as member type <code>ValueT</code>. If this parameter is omitted, <code>EventToken</code> is used as the default.</td>
+<td>Event value type. Aliased as member type <code>ValueT</code>. If this parameter is omitted, <code>Token</code> is used as the default.</td>
 </tr>
 </table>
 
@@ -159,7 +159,7 @@ namespace react
     template
     <
         typename D,
-        typename E = EventToken
+        typename E = Token
     >
     class EventSource : public Events<D,E>
     {
@@ -192,7 +192,7 @@ Analogously defined to constructor of [Events](#events).
 void Emit(const E& e) const;    // (1)
 void Emit(E&& e) const;         // (2)
 
-template <class = enable_if<is_same<E,EventToken>::value>::type>
+template <class = enable_if<is_same<E,Token>::value>::type>
 void Emit() const;              // (3)
 ```
 
@@ -202,7 +202,7 @@ Adds `e` to the queue of outgoing events of the linked event source node.
 If `Emit` was called inside of a transaction function, it will return after the event has been queued and propagation is delayed until the transaction function returns.
 Otherwise, propagation starts immediately and `Emit` blocks until it's done.
 
-(1) and (2) take an event value argument; (3) allows to omit that for event token streams, where the emitted value is always `token`.
+(1) and (2) take an event value argument; (3) allows to omit that for token streams, where the emitted value is always `token`.
 
 #### Operator `<<`
 ###### Syntax
@@ -253,8 +253,8 @@ Analogously defined to constructor of [Events](#events).
 namespace react
 {
     // Creates a new event source
-    EventSource<D,E> MakeEventSource();
-    EventSource<D,EventToken> MakeEventSource();
+    EventSource<D,E>     MakeEventSource();
+    EventSource<D,Token> MakeEventSource();
 
     // Creates a new event stream that merges events from given streams
     TempEvents<D,E,/*unspecified*/>
@@ -280,14 +280,14 @@ template <typename D, typename E>
 EventSource<D,E> MakeEventSource();             // (1)
 
 template <typename D>
-EventSource<D,EventToken> MakeEventSource();    // (2)
+EventSource<D,Token> MakeEventSource();    // (2)
 ```
 
 ###### Semantics
 Creates a new event source node and links it to the returned `EventSource` instance.
 
 For (1), the event value type `E` has to be specified explicitly.
-If it's omitted, (2) will create an event token source.
+If it's omitted, (2) will create a token source.
 
 ## Merge
 ###### Syntax
@@ -320,7 +320,8 @@ TempEvents<D,E,/*unspecified*/>
 
 ###### Semantics
 For every event `e` in `source`, emit `e` if `func(e) == true`.
-`func` should have a signature equivalent to `bool func(E)`
+
+`func` should have a signature equivalent to `bool func(const E&)`
 
 ## Transform
 ###### Syntax
@@ -338,7 +339,8 @@ TempEvents<D,T,/*unspecified*/>
 
 ###### Semantics
 For every event `e` in `source`, emit `t = func(e)`.
-The signature of `func` should be equivalent to `T func(E)`.
+
+The signature of `func` should be equivalent to `T func(const E&)`.
 
 ## Flatten
 ###### Syntax
