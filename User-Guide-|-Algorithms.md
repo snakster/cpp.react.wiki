@@ -98,8 +98,10 @@ class Counter : public ReactiveObject<D>
 public:
     EventSourceT<>  Increment = MakeEventSource();
     
-    SignalT<int>    Count =
-        Iterate(Increment, 0, [] (Token, int oldCount) {
+    SignalT<int> Count = Iterate(
+        Increment,
+        0,
+        [] (Token, int oldCount) {
             return oldCount + 1;
         });
 };
@@ -115,17 +117,21 @@ std::cout << myCounter.Count() << std::endl; // output: 3
 // Note: Using function-style operator() instead of .Emit() and .Value()
 ```
 If you are familar with functional programming, then `Iterate` is semantically equivalent to the higher order function Fold.
-In this example, it creates a signal that is initialized with zero. For every received increment event, the given function is called with the event value (a token in this case) and the current value of the signal. The return value of the function is then used as the new signal value.
+In this example, the signal is first initialized with zero;
+then, for every received increment event, the given function is called with the event value (a token in this case) and the current value of the signal.
+The return value of the function is used as the new signal value.
 
 The event value can also be used in the computation. To show this, we calculate the average of measured samples:
 ``` C++
 class Sensor : public ReactiveObject<D>
 {
 public:
-    EventSourceT<int>   Samples = MakeEventSource<int>();
+    EventSourceT<int>   Input = MakeEventSource<int>();
     
-    SignalT<float>      Average =
-        Iterate(Samples, 0., [] (int sample, float oldAvg) {
+    SignalT<float> Average = Iterate(
+        Input,
+        0.,
+        [] (int sample, float oldAvg) {
             return (oldAvg + sample) / 2.;
         });
 };
@@ -142,8 +148,8 @@ class Counter : public ReactiveObject<D>
 {
 public:
     EventSourceT<ECmd>  Update  = MakeEventSource<ECmd>();
-    SignalT<int>        Delta   = MakeVar(1);
-    SignalT<int>        Start   = MakeVar(0);
+    VarSignalT<int>     Delta   = MakeVar(1);
+    VarSignalT<int>     Start   = MakeVar(0);
     
     SignalT<int> Count = Iterate(
         Update,
@@ -159,6 +165,42 @@ public:
         });
 };
 ```
+
+## Using signals with containers
+
+Updating a signal usually involves copying its current value, moving the orignal into the passed function and comparing the result to the old value to decide whether it has been changed.
+For some types, i.e. containers, these operations are rather expensive as they repeated element-wise copying and comparing.
+
+To avoid this, `Iterate` also supports pass-by non-const reference. This automatically enables, if the return type of the passed function is `void`.
+``` C++
+#include <vector>
+using std::vector;
+
+class Sensor : public ReactiveObject<D>
+{
+public:
+    EventSourceT<int>   Input = MakeEventSource<int>();
+
+    VarSignalT<int>     Threshold = MakeVar(1);
+    
+    SignalT<vector<int>> AllSamples = Iterate(
+        Input,
+        vector<int>{},
+        [] (int input, vector<int>& all) {
+            all.push_back(input);
+        });
+
+    SignalT<vector<int>> CriticalSamples = Iterate(
+        Input,
+        vector<int>{},
+        With(Threshold),
+        [] (int input, vector<int>& critical, int threshold) {
+            if (input > threshold)
+                critical.push_back(input);
+        });
+};
+```
+The downside is that since the and old values are no longer compared, it's always assumed that it has been changed.
 
 # Details
 TODO
