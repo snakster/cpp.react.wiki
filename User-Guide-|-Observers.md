@@ -221,17 +221,17 @@ To avoid this, we can pass additional signal dependencies to `Observe`:
 ``` C++
 Observe(
     GotFired,
+    With(name, Years),
     [] (const string& name, int years) {
         std::cout << name << " was fired after working " << years
                   << " for the company" << std::endl;
-    },
-    Name, Years);
+    });
 Observe(
     GotPromoted,
+    With(Name),
     [] (const string& position, const string& name) {
         std::cout << name << " was promoted to " << position << std::endl;
-    },
-    Name);
+    });
 ```
 The current values of these extra dependencies are supplied as additional arguments to the observer function.
 The observer takes shared ownership of the extra signals to prevent them from disappearing as long it requires their values.
