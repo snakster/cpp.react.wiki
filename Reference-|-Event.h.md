@@ -17,11 +17,7 @@ Contains the event stream template classes and functions.
   - [Filter](#filter)
   - [Transform](#transform)
   - [Flatten](#flatten)
-  - [Observe](#observe)
 * [Operators](#operators)
-  - [`|`]()
-  - [`&`]()
-  - [`->*`]()
 
 # Constants
 
@@ -86,9 +82,6 @@ namespace react
         // Equivalent to react::Transform(*this, f)
         TempEvents<D,T,/*unspecified*/>
             Transform(F&& f) const;
-
-        // Equivalent to react::Observe(*this, f)
-        Observer<D> Observe(F&& f) const;
     };
 }
 ```
@@ -136,7 +129,7 @@ bool IsValid() const;
 ###### Semantics
 Returns true, if `this` is linked to an event node.
 
-#### Forward, Merge, Filter, Transform, Observe
+#### Forward, Merge, Filter, Transform
 ###### Syntax
 ``` C++
 Events<D,E> Forward() const;
@@ -149,9 +142,6 @@ TempEvents<D,E,/*unspecified*/> Filter(F&& f) const;
 
 template <typename F>
 TempEvents<D,T,/*unspecified*/> Transform(F&& f) const;
-
-template <typename F>
-Observer<D> Observe(F&& f) const;
 ```
 
 ###### Semantics
@@ -280,14 +270,10 @@ namespace react
 
     // Creates a new event stream by flattening a signal of an event stream
     Events<D,T> Flatten(const Signal<D,Events<D,T>>& other);
-
-    // Creates an observer of the given event stream
-    Observer<D> Observe(const Events<D,E>& subject, F&& func);
-    Observer<D> Observe(const Events<D,EventToken>& subject, F&& func);
 }
 ```
 
-#### MakeEventSource
+## MakeEventSource
 ###### Syntax
 ``` C++
 template <typename D, typename E>
@@ -303,7 +289,7 @@ Creates a new event source node and links it to the returned `EventSource` insta
 For (1), the event value type `E` has to be specified explicitly.
 If it's omitted, (2) will create an event token source.
 
-#### Merge
+## Merge
 ###### Syntax
 ``` C++
 template
@@ -319,7 +305,7 @@ TempEvents<D,E,/*unspecified*/>
 ###### Semantics
 Emit all events in `arg1, ... args`.
 
-#### Filter
+## Filter
 ###### Syntax
 ``` C++
 template
@@ -336,7 +322,7 @@ TempEvents<D,E,/*unspecified*/>
 For every event `e` in `source`, emit `e` if `func(e) == true`.
 `func` should have a signature equivalent to `bool func(E)`
 
-#### Transform
+## Transform
 ###### Syntax
 ``` C++
 template
@@ -354,7 +340,7 @@ TempEvents<D,T,/*unspecified*/>
 For every event `e` in `source`, emit `t = func(e)`.
 The signature of `func` should be equivalent to `T func(E)`.
 
-#### Flatten
+## Flatten
 ###### Syntax
 ``` C++
 template
@@ -367,32 +353,6 @@ Events<D,T> Flatten(const Signal<D,Events<D,T>>& other);
 
 ###### Semantics
 TODO
-
-#### Observe
-###### Syntax
-``` C++
-template
-<
-    typename D,
-    typename E,
-    typename F
->
-Observer<D> Observe(const Events<D,E>& subject, F&& func);          // (1)
-
-template
-<
-    typename D,
-    typename F
->
-Observer<D> Observe(const Events<D,EventToken>& subject, F&& func); // (2)
-```
-
-###### Semantics
-(1) For every event `e` in `subject`, `func(e)` is called.
-The signature of `func` should be equivalent to `void func(E)`.
-
-(2) For every event in `subject`, `func()` is called.
-The signature of `func` should be equivalent to `void func(void)`.
 
 # Operators
 
@@ -413,13 +373,5 @@ namespace react
     TempEvents<D,E,/*unspecified*/>
         operator|(const TLeftEvents& lhs,
                   TempEvents<D,TRightVal,/*unspecified*/>&& rhs);
-
-    // Filter
-    TempEvents<D,E,/*unspecified*/>
-        operator&(TEvents&& src, F&& filter);
-
-    // Transform
-    TempEvents<D,E,/*unspecified*/>
-        operator->*(TEvents&& src, F&& func);
 }
 ```
