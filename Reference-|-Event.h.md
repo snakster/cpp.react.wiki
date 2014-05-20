@@ -174,7 +174,12 @@ namespace react
         void Emit(E&& e) const;
         void Emit() const;
 
-        // Operator version of `Emit`
+        // Function operator version of `Emit`
+        void operator()(const E& e) const;
+        void operator()(E&& e) const;
+        void operator()() const;
+
+        // Stream operator version of `Emit`
         const EventSource& operator<<(const E& e) const;
         const EventSource& operator<<(E&& e) const;
     };
@@ -203,6 +208,19 @@ If `Emit` was called inside of a transaction function, it will return after the 
 Otherwise, propagation starts immediately and `Emit` blocks until it's done.
 
 (1) and (2) take an event value argument; (3) allows to omit that for token streams, where the emitted value is always `token`.
+
+#### Operator `()`
+###### Syntax
+``` C++
+void operator()(const E& e) const;
+void operator()(E&& e) const;
+
+template <class = enable_if<is_same<E,Token>::value>::type>
+void Emit() const;
+```
+
+###### Semantics
+Semantically equivalent to `Emit`.
 
 #### Operator `<<`
 ###### Syntax
