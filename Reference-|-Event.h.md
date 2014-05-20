@@ -12,11 +12,11 @@ Contains the event stream template classes and functions.
   - [TempEvents](#tempevents)
 * [Functions](#functions)
   - [MakeEventSource](#makeeventsource)
-  - [Forward](#forward)
   - [Merge](#merge)
   - [Filter](#filter)
   - [Transform](#transform)
   - [Flatten](#flatten)
+  - [Tokenize](#tokenize)
 * [Operators](#operators)
 
 # Constants
@@ -82,6 +82,10 @@ namespace react
         // Equivalent to react::Transform(*this, f)
         TempEvents<D,T,/*unspecified*/>
             Transform(F&& f) const;
+
+        // Equivalent to react::Tokenize(*this)
+        TempEvents<D,Token,/*unspecified*/>
+            Tokenize() const;
     };
 }
 ```
@@ -129,11 +133,9 @@ bool IsValid() const;
 ###### Semantics
 Returns true, if `this` is linked to an event node.
 
-#### Forward, Merge, Filter, Transform
+#### Forward, Merge, Filter, Transform, Tokenize
 ###### Syntax
 ``` C++
-Events<D,E> Forward() const;
-
 template <typename ... TValues>
 TempEvents<D,E,/*unspecified*/> Merge(const Events<D,TValues>& ... args) const;
 
@@ -142,6 +144,8 @@ TempEvents<D,E,/*unspecified*/> Filter(F&& f) const;
 
 template <typename F>
 TempEvents<D,T,/*unspecified*/> Transform(F&& f) const;
+
+TempEvents<D,Token,/*unspecified*/> Tokenize() const;
 ```
 
 ###### Semantics
@@ -281,13 +285,30 @@ namespace react
     // Creates a new event stream that filters events from other stream
     TempEvents<D,E,/*unspecified*/>
         Filter(const Events<D,E>& source, F&& func);
+    TempEvents<D,E,/*unspecified*/>
+        Filter(TempEvents<D,E,/*unspecified*/>&& source, F&& func);
+    Events<D,E>
+        Filter(const Events<D,E>& source,
+               const SignalPack<D,TDepValues...>& depPack, FIn&& func);
 
     // Creates a new event stream that transforms events from other stream
     TempEvents<D,T,/*unspecified*/>
         Transform(const Events<D,E>& source, F&& func);
+    TempEvents<D,T,/*unspecified*/>
+        Transform(TempEvents<D,E,/*unspecified*/>&& source, F&& func);
+    Events<D,T>
+        Transform(const Events<D,TIn>& source,
+                  const SignalPack<D,TDepValues...>& depPack, FIn&& func);
 
     // Creates a new event stream by flattening a signal of an event stream
     Events<D,T> Flatten(const Signal<D,Events<D,T>>& other);
+
+    // Creates a new event stream by flattening a signal of an event stream
+    Events<D,Token> Flatten(const Signal<D,Events<D,T>>& other);
+
+    // Creates a token stream by transforming values from source to tokens
+    TempEvents<D,Token,/*unspecified*/>
+        Tokenize(TEvents&& source);
 }
 ```
 
@@ -295,10 +316,10 @@ namespace react
 ###### Syntax
 ``` C++
 template <typename D, typename E>
-EventSource<D,E> MakeEventSource();             // (1)
+EventSource<D,E> MakeEventSource();     // (1)
 
 template <typename D>
-EventSource<D,Token> MakeEventSource();    // (2)
+EventSource<D,Token> MakeEventSource(); // (2)
 ```
 
 ###### Semantics
@@ -326,6 +347,7 @@ Emit all events in `arg1, ... args`.
 ## Filter
 ###### Syntax
 ``` C++
+// (1)
 template
 <
     typename D,
@@ -334,16 +356,49 @@ template
 >
 TempEvents<D,E,/*unspecified*/>
     Filter(const Events<D,E>& source, F&& func);
+
+// (2)
+template
+<
+    typename D,
+    typename E,
+    typename F
+>
+TempEvents<D,E,/*unspecified*/>
+    Filter(TempEvents<D,E,/*unspecified*/>&& source, F&& func);
+
+// (3)
+template
+<
+    typename D,
+    typename E,
+    typename ... TDepValues,
+    typename F
+>
+Events<D,E> Filter(const Events<D,E,/*unspecified*/>& source,
+                   const SignalPack<D,TDepValues...>& depPack, F&& func);
 ```
 
 ###### Semantics
 For every event `e` in `source`, emit `e` if `func(e) == true`.
 
-The signature of `func` should be equivalent to `bool func(const E&)`.
+(1) Takes an l-value const reference.
+
+(2) Takes an r-value reference. The linked node is combined with the new node.
+
+(3) Similar to (1), but the synchronized values of signals in `depPack` are passed to `func` as additional arguments.
+
+**Note**: Changes of signals in `depPack` do not trigger an update - only received events do.
+
+The signature of `func` should be equivalent to:
+
+* (1,2) `bool func(const E&)`
+* ( 3 ) `bool func(const E&, const TDepValues& ...)`
 
 ## Transform
 ###### Syntax
 ``` C++
+// (1)
 template
 <
     typename D,
@@ -353,12 +408,46 @@ template
 >
 TempEvents<D,T,/*unspecified*/>
     Transform(const Events<D,E>& source, F&& func);
+
+// (2)
+template
+<
+    typename D,
+    typename E,
+    typename F,
+    typename T = result_of<F(E)>::type
+>
+TempEvents<D,T,/*unspecified*/>
+    Transform(TempEvents<D,E,/*unspecified*/>&& source, F&& func);
+
+// (3)
+template
+<
+    typename D,
+    typename E,
+    typename F,
+    typename ... TDepValues,
+    typename T = result_of<F(E,TDepValues...)>::type
+>
+Events<D,T> Transform(const Events<D,E>& source,
+                      const SignalPack<D,TDepValues...>& depPack, F&& func);
 ```
 
 ###### Semantics
 For every event `e` in `source`, emit `t = func(e)`.
 
-The signature of `func` should be equivalent to `T func(const E&)`.
+(1) Takes an l-value const reference.
+
+(2) Takes an r-value reference. The linked node is combined with the new node.
+
+(3) Similar to (1), but the synchronized values of signals in `depPack` are passed to `func` as additional arguments.
+
+**Note**: Changes of signals in `depPack` do not trigger an update - only received events do.
+
+The signature of `func` should be equivalent to:
+
+* (1,2) `T func(const E&)`
+* ( 3 ) `T func(const E&, const TDepValues& ...)`
 
 ## Flatten
 ###### Syntax
