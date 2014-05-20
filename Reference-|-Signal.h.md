@@ -112,18 +112,15 @@ const S& operator()() const;
 ###### Semantics
 Returns a const reference to the current signal value.
 
-#### Flatten, Observe
+#### Flatten
 ###### Syntax
 ``` C++
 template <class = std::enable_if<IsReactive<S>::value>::type>
 S Flatten() const;
-
-template <typename F>
-Observer<D> Observe(F&& f) const;
 ```
 
 ###### Semantics
-Semantically equivalent to the respective free functions in namespace `react`.
+Semantically equivalent to the respective free function in namespace `react`.
 
 ## VarSignal
 
@@ -236,8 +233,7 @@ namespace react
 
     // Creates an observer of the given signal
     Observer<D> Observe(const Signal<D,S>& subject, F&& func);
-}
-    
+} 
 ```
 
 #### MakeVar
