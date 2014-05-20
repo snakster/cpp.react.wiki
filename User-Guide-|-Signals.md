@@ -7,9 +7,24 @@
 * [Details](#details)
 
 # Motivation
-Signals automatically handle change propagation between dependent values.
+Many individual pieces of data found in a program are interdependent, i.e. A is calculated using B and C, thus depending on them.
+In modern software, changes are usually are triggered externally, for instance as a result of user interaction.
+The program has to be able to react to such changes and propagate them to dependent data, so it can be updated based on the new inputs.
 
-TODO
+Implementing this propagation manually is tedious and error-prone.
+If callback mechanisms are required, things get even worse due to the mix of an inverted control flow and the use of side effects.
+
+Signals provide an abstraction in the form of _reactive_ values that automatically update themselves when one of their dependents changed.
+Each signal is defined as a function that takes its input values as arguments.
+An underlying runtime engine automatically takes care of the propagation.
+Since the engine has the "whole picture", it can schedule updates more efficiently, so that:
+
+* No value is updated unnecessarily;
+* intermediate results are cached to avoid redundant calculations;
+* no glitches will occur (i.e. inconsistent sets of input values).
+
+It can even implicitly parallelize the updates, while automatically taking care of thread-safety and effective utilization.
+
 # Tutorials
 
 For each of the following tutorials, these two header files have to be included:
@@ -40,7 +55,12 @@ D::VarSignalT<string> myString = D::MakeVar(string("Hello world"));
 `D::VarSignalT<S>` and `D::MakeVar(...)` are aliases for `VarSignal<D,S>` and `MakeVar<D>(...)`.
 Putting the domain name in front is arguably easier to read.
 
-But the example is not very reactive so far, so let's make it more interesting.
+A `VarSignal` is similar to a regular variable.
+Its inner value can be read imperatively with `myString.Value()` and changed with `myString.Set(x)`.
+An alternative method for changing the value of a `VarSignal` the overloaded `<<=` operator, i.e. `myString <<= x`.
+This should not be mixed up with the assignment operator, which is reserved to assign the signal itself, not the inner value.
+
+So far that's not very reactive, so let's make it more interesting.
 We define a `VarSignal` for each word and create a signal that concatenates them:
 ``` C++
 // The concat function
@@ -66,21 +86,21 @@ secondWord <<= string("World");
 std::cout  << bothWords.Value() << std::endl; // output: "Hello World"
 ```
 
+
+
 Would this work, too?
 ``` C++
 bothWords <<= "Hello World?"; // No it wouldn't. Only VarSignals use imperative input.
 ```
-Think of a `VarSignal` as an actual variable that is modified imperatively, but of `Signal` as the return value of a function.
-The only way to change that return value is by changing the arguments of the function.
-`MakeSignal` takes this function as its first argument.
-The remaining arguments are other signals (i.e. of type `VarSignal`or `Signal`), whose values are used as arguments to the given function.
+Unlike `VarSignal`, the value of a `Signal` cannot be modified directly.
+Instead, it is the return value of a function.
+With `MakeSignal`, we have connected the values of the signals (i.e. of type `VarSignal`or `Signal`) in the `With(...)` expression to the function arguments of `concatFunc`.
 The value type of the created signal matches the return type of the function.
-
-In this concrete example, the value of `bothWords` is internally set by calling `concatFunc(firstWord.Value(), secondWord.Value())`.
+The value of `bothWords` is automatically set by calling `concatFunc(firstWord.Value(), secondWord.Value())`.
 This happens to set the initial value. and when `firstWord` or `secondWord` have been changed.
 
-The `With` utility function creates a `SignalPack` from a variable number of given signals. For a single dependency signal, it can be omitted.
-Signals are usually wrapped in `SignalPack` instead of passing them directly.
+The `With` utility function creates a `SignalPack` from a variable number of given signals.
+A single signal can be used directly as the first argument, but multiple signals are usually wrapped in `SignalPack` instead of passing them directly.
 This allows them to be put in front of the function, which is more readable when used with lambdas:
 ``` C++
 MakeSignal(With(firstWord,secondWord), [] (string first, string second) {
@@ -89,7 +109,7 @@ MakeSignal(With(firstWord,secondWord), [] (string first, string second) {
 ```
 The `Width(...), func` construct will appear frequently in other parts of the API.
 
-This can be made even more concise, because the body of `concatFunc` consists of operators only:
+Our code can be made even more concise, because the body of `concatFunc` consists of operators only:
 ``` C++
 D::SignalT<string> bothWords = firstWord + string(" ") + secondWord;
 ```
