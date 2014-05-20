@@ -35,7 +35,7 @@ Analogously to signals, `D::EventSourceT<E>` and `D::MakeEventSource<E>()` are a
 
 Next, we add an observer that prints strings emitted by `mySource`:
 ``` C++
-mySource.Observe([] (const string& s) {
+Observe(mySource, [] (const string& s) {
     std::cout << s << std::endl;
 });
 ```
@@ -58,7 +58,7 @@ We create a second version of the "Hello world" program to demonstrate this:
 D::EventSourceT<> helloWorldTrigger = D::MakeEventSource();
 ```
 ``` C++
-helloWorldTrigger.Observe([] {
+Observe(helloWorldTrigger, [] {
     std::cout << "Hello world" << std::endl;
 });
 
@@ -80,7 +80,7 @@ D::DoTransaction([] {
 });
 ```
 ``` C++
-src.Observe([] (int v) {
+Observe(src, [] (int v) {
     std::cout << v << std::endl;
 }); // 1, 2, 3, 4
 ```
