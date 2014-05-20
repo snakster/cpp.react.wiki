@@ -200,7 +200,7 @@ public:
         });
 };
 ```
-The downside is that since the and old values are no longer compared, it's always assumed that it has been changed.
+The downside is that since the new and old values can no longer be compared, the signal will always assume that it has been changed.
 
 # Details
 TODO
