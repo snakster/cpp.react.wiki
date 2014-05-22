@@ -378,4 +378,24 @@ D::DoTransaction([] {
 
 # Details
 
+## Reactive graphs
+
 TODO
+
+Dependency relations between signals form a directed acyclic graph.
+Understanding this is key to two aspects: dataflow and memory management.
+
+Here's an example:
+``` C++
+REACTIVE_DOMAIN(D);
+VarSignal a = D::MakeVar(...);
+VarSginal b = D::MakeVar(...);
+VarSginal c = D::MakeVar(...);
+Signal    x = (a + b) * c;
+```
+
+| Dataflow graph | Reference graph |
+|----------------|-----------------|
+| <img src="images/reactives1.png" alt="Drawing" width="250px" /> | <img src="images/reactives2.png" alt="Drawing" width="350px" /> |
+
+The two p
