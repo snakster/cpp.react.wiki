@@ -7,12 +7,12 @@
 * [Details](#details)
 
 # Motivation
-Changes of the program state usually don't happen in isolatation, but are rather the result of data interdependencies.
-In modern software, changes are usually are triggered externally, for instance as a result of user interaction.
-The program has to be able to react to such changes and propagate them to dependent data, so it can be updated based on the new inputs.
+Unlike in the early days of computing, where programs ran fixed input sets of input data, modern applicats are interactive.
+This introduces the requirement for _reactive_ systems, which react to dynamic inputs and update the program state accordingly.
+Due to data interdependencies, the effects of such changes by itself are dynamic and may result in further updates, and so on.
 
 Implementing this propagation manually is tedious and error-prone.
-If callback mechanisms are required, things get even worse due to the mix of an inverted control flow and the use of side effects.
+If callback mechanisms are required, things get even worse due to the mix of an inverted control flow and the explicit use of side effects.
 
 Signals provide an abstraction in the form of reactive values that automatically update themselves when their dependencies have changed.
 Each signal is defined as a function that takes its input values as arguments.
@@ -380,10 +380,11 @@ D::DoTransaction([] {
 
 ## Reactive graphs
 
-TODO
+The interdependencies between signals be modeled as a directed directed acyclic graph, where each signal is a node and edges denote a dependency relation.
+Understanding this representation of the reactive system is key to two aspects: dataflow and memory management.
 
-Dependency relations between signals form a directed acyclic graph.
-Understanding this is key to two aspects: dataflow and memory management.
+From a dataflow perspective, outgoing edges connect a node to its dependents.
+If a node `a` changes, all other nodes reachable from `a` might require an udpate.
 
 Here's an example:
 ``` C++
