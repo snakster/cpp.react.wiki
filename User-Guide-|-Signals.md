@@ -7,7 +7,7 @@
 * [Details](#details)
 
 # Motivation
-Unlike in the early days of computing, where programs ran fixed input sets of input data, modern applicats are interactive.
+Unlike in the early days of computing, where programs ran on static batches of input data, modern applications are interactive.
 This introduces the requirement for _reactive_ systems, which react to dynamic inputs and update the program state accordingly.
 Due to data inter-dependencies, the effects of such changes may ripple through the program as cascading updates.
 
