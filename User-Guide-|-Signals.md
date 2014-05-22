@@ -380,18 +380,15 @@ D::DoTransaction([] {
 
 ## Reactive graphs
 
-The interdependencies between signals be modeled as a directed directed acyclic graph, where each signal is a node and edges denote a dependency relation.
-Understanding this representation of the reactive system is key to two aspects: dataflow and memory management.
+The interdependencies between signals can be modeled as a directed acyclic graph, where each signal is a node and edges denote a dependency relation.
+Viewing the reactive system as a graph is key to understanding two aspects: dataflow and memory management.
 
-From a dataflow perspective, outgoing edges connect a node to its dependents.
-If a node `a` changes, all other nodes reachable from `a` might require an udpate.
-
-Here's an example:
+Consider the following example and the respective graph representations:
 ``` C++
 REACTIVE_DOMAIN(D);
-VarSignal a = D::MakeVar(...);
-VarSginal b = D::MakeVar(...);
-VarSginal c = D::MakeVar(...);
+VarSignalT a = D::MakeVar(...);
+VarSginalT b = D::MakeVar(...);
+VarSginalT c = D::MakeVar(...);
 Signal    x = (a + b) * c;
 ```
 
@@ -399,4 +396,42 @@ Signal    x = (a + b) * c;
 |----------------|-----------------|
 | <img src="images/reactives1.png" alt="Drawing" width="250px" /> | <img src="images/reactives2.png" alt="Drawing" width="350px" /> |
 
-The two p
+In the dataflow graph, each node is a signal. If an edge exists from `v1` to `v2` that means `v1` will propagate its changes to `v2`.
+In other words, after a node changed, all its sucessors in the dataflow graph will be updated.
+One observation taken from this example is that not all nodes in the graph are named signals; the temporary sub-expression `a + b` results in a node as well.
+
+While the dataflow graph abstracts from certain details, the second graph shows a more complete picture of the implementation.
+Each circle represents the actual signal node that is created internally. The number inside the node denotes its reference count.
+The boxes on the left are the `Signal` and `VarSignal` types exposed to the API.
+They are shared pointers to the heap allocated signal nodes and have similar semantics, i.e. after the statement `VarSignalT aCopy = a`, the reference count of the node is incremented and both `a` and `aCopy` would point to the same node.
+If a new node is created, it takes shared ownership of its dependencies, because it needs them to calculate its own value.
+
+Assuming the handles for `a`, `b` and `c` would go out of scope but `x` remains, that would still keep the reference count of all nodes at 1, until `x` disappears as well.
+Once that happens, the graph is deconstructed from the bottom up.
+
+### Cycles
+
+It's generally not possible to construct cyclic graphs. In the following example
+``` C++
+REACTIVE_DOMAIN(D);
+SignalT a;
+SignalT b;
+
+a = MakeSignal(b, ...);
+b = MakeSignal(a, ...);
+```
+`b` is still invalid at the time of construction, because it's not linked to any node. As such, the code will compile, but fail a runtime assertion.
+
+The exception to this rule are higher order signals:
+``` C++
+VarSignalT<U>           in      = D::MakeVar(...);
+VarSignalT<SignalT<U>>  outer   = D::MakeVar(a);
+
+SignalT<U>              flat    = Flatten(outer);
+
+// Cycle'd
+outer <<= flat;
+```
+Creating cycles like this results in undefined behaviour.
+
+## TempSignals
