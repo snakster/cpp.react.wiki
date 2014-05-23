@@ -398,13 +398,15 @@ SignalT<int>    x = (a + b) * c;
 | <img src="images/reactives1.png" alt="Drawing" width="250px" /> | <img src="images/reactives2.png" alt="Drawing" width="350px" /> |
 
 In the dataflow graph, each node is a signal. If an edge exists from `v1` to `v2` that means `v1` will propagate its changes to `v2`.
-In other words, after a node changed, all its sucessors in the dataflow graph will be updated.
+In other words, after a node changed, all its sucessors will be updated.
+From a dataflow perspectve, `VarSignals` are sources.
 One observation taken from this example is that not all nodes in the graph are named signals; the temporary sub-expression `a + b` results in a node as well.
 
 While the dataflow graph abstracts from certain details, the second graph shows a more complete picture of the implementation.
 Each circle represents the actual signal node that is created internally. The number inside the node denotes its reference count.
-The boxes on the left are the `Signal` and `VarSignal` types exposed to the API.
-They are shared pointers to the heap allocated signal nodes and have similar semantics, i.e. after the statement `VarSignalT aCopy = a`, the reference count of the node is incremented and both `a` and `aCopy` would point to the same node.
+The boxes on the left are the `Signal` and `VarSignal` proxies exposed to the API.
+They are lightweight objects that hold no data other than a shared pointers to the heap allocated signal nodes.
+As such, they have similar semantics to a `std::shared_ptr`, i.e. after the statement `VarSignalT aCopy = a`, the reference count of the node is incremented and both `a` and `aCopy` would point to the same node.
 If a new node is created, it takes shared ownership of its dependencies, because it needs them to calculate its own value.
 
 Assuming the handles for `a`, `b` and `c` would go out of scope but `x` remains, that would still keep the reference count of all nodes at 1, until `x` disappears as well.
@@ -499,7 +501,7 @@ This allows to request node merging manually, for example when creating a comple
 // t still has its TempSignal type
 auto t = a + b; 
 
-// explicitely merged t into x
+// explicitly merged t into x
 auto x = std::move(t) * c;
 ```
 Note that without the `std::move`, there would be no merging, as `t` may be a `TempSignal` but can't be bound to an r-value reference.
