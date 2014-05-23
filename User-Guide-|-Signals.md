@@ -76,7 +76,7 @@ D::VarSignalT<string>   firstWord  = D::MakeVar(string("Change"));
 D::VarSignalT<string>   secondWord = D::MakeVar(string("me!"));
 
 // A signal that concatenates both words
-D::SignalT<string>      bothWords  = MakeSignal(With(firstWord,secondWord), concatFunc);
+D::SignalT<string>      bothWords  = MakeSignal(With(firstWord,secondWord), &concatFunc);
 ```
 ``` C++
 #include <iostream>
