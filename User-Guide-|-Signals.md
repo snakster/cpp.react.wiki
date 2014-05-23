@@ -5,6 +5,8 @@
   - [Creating complex signals](#creating-complex-signals)
   - [Changing multiple inputs](#changing-multiple-inputs)
 * [Details](#details)
+  - [Graph model](#graph-model)
+  - [Temporary signals](#temporary-signals)
 
 # Motivation
 Unlike in the early days of computing, where programs ran on static batches of input data, modern applications are interactive.
@@ -378,18 +380,17 @@ D::DoTransaction([] {
 
 # Details
 
-## Reactive graphs
+## Graph model
 
 The interdependencies between signals can be modeled as a directed acyclic graph, where each signal is a node and edges denote a dependency relation.
 Viewing the reactive system as a graph is key to understanding two aspects: dataflow and memory management.
 
 Consider the following example and the respective graph representations:
 ``` C++
-REACTIVE_DOMAIN(D);
-VarSignalT a = D::MakeVar(...);
-VarSginalT b = D::MakeVar(...);
-VarSginalT c = D::MakeVar(...);
-Signal    x = (a + b) * c;
+VarSignalT<int> a = MakeVar(...);
+VarSignalT<int> b = MakeVar(...);
+VarSignalT<int> c = MakeVar(...);
+SignalT<int>    x = (a + b) * c;
 ```
 
 | Dataflow graph | Reference graph |
@@ -413,9 +414,8 @@ Once that happens, the graph is deconstructed from the bottom up.
 
 It's generally not possible to construct cyclic graphs. In the following example
 ``` C++
-REACTIVE_DOMAIN(D);
-SignalT a;
-SignalT b;
+SignalT<U> a;
+SignalT<U> b;
 
 a = MakeSignal(b, ...);
 b = MakeSignal(a, ...);
@@ -424,8 +424,8 @@ b = MakeSignal(a, ...);
 
 The exception to this rule are higher order signals:
 ``` C++
-VarSignalT<U>           in      = D::MakeVar(...);
-VarSignalT<SignalT<U>>  outer   = D::MakeVar(a);
+VarSignalT<U>           in      = MakeVar(...);
+VarSignalT<SignalT<U>>  outer   = MakeVar(a);
 
 SignalT<U>              flat    = Flatten(outer);
 
@@ -434,4 +434,72 @@ outer <<= flat;
 ```
 Creating cycles like this results in undefined behaviour.
 
-## TempSignals
+## Temporary signals
+
+There's a difference between using `MakeSignal` and implicit lifting with operators:
+``` C++
+VarSignalT<int> a = MakeVar(...);
+VarSignalT<int> b = MakeVar(...);
+VarSignalT<int> c = MakeVar(...);
+
+// Implicit lifting
+SignalT<int> xLift   = (a + b) * c;
+
+// Explicit function
+SignalT<int> xFunc = MakeSignal(
+    Width(a,b,c),
+    [] (int a, int b, int c) {
+        (a + b) * c;
+    });
+```
+While both versions calculate the same result, they are not equivalent.
+As shown by the graph earlier, the sub-expression `a + b` results in an extra node with lifting, whereas `xFunc` only creates a single node for the whole expression.
+That's because `xLift` is equivalent to
+``` C++
+// Explicit function
+SignalT<int> xLift = MakeSignal
+(
+    With
+    (
+        MakeSignal(With(a,b), AddFunctor{}),
+        c
+    ),
+    MultFunctor{}
+);
+```
+The overloaded operators create a new signal with a function that wraps their operation on the values of the signals.
+
+This presents a dilemma: On the one hand, being able to use operators directly results in more readable code, on the other hand creating additional nodes is rather expensive.
+They are heap-allocated, cache their value, store their predecessors, the propagation engine has to process them, and the compiler can't optimize the expression.
+
+To resolve this, all r-value signals are merged to a single node.
+This is requires a new type of signal: `TempSignal`.
+Unlike `SignalT<U>`, `TempSignalT<U,Op>` also stores information about it's underlying operation in the type. The following code shows the simplified principle:
+``` C++
+TempSignalT<int,AddOp<int,int>>
+    t = a + b;
+TempSignalT<int,MultOp<AddOp<int,int>,int>>
+    x = t * c;
+```
+When an r-value `TempSignal` is passed to an operator, it'll move all the data out of the previous node and merge it into the newly created one.
+Since the operation is statically encoded in the type, the merged function can be optmized by the compiler.
+Besides some overhead during creation due to the node merging, the extra cost of temporary nodes is completely mitigated.
+
+`TempSignals` are usually not exposed outside of temporary expressions, because they get downcasted to regular signals:
+``` C++
+SignalT<int> x = (a + b) * c;
+```
+1.  `a + b` returns a `TempSignal` `t`
+2. Since `t` is it r-value, it gets merged by `t * c`, which returns a `TempSignal` as well.
+3. By assigning the `TempSignal` to a `Signal`, the extra type information is erased.
+
+There is one situation, where temporary signals linger around longer; that is, when using `auto`.
+This allows to request node merging manually, for example when creating a complex signal with several intermediate signals:
+``` C++
+// t still has its TempSignal type
+auto t = a + b; 
+
+// explicitely merged t into x
+auto x = std::move(t) * c;
+```
+Note that without the `std::move`, there would be no merging, as `t` may be a `TempSignal` but can't be bound to an r-value reference.
