@@ -434,7 +434,7 @@ SignalT<U>              flat    = Flatten(outer);
 // Cycle'd
 outer <<= flat;
 ```
-Creating cycles like this results in undefined behaviour.
+Creating cyclic graphs results in undefined behaviour.
 
 ## Temporary signals
 
@@ -505,3 +505,23 @@ auto t = a + b;
 auto x = std::move(t) * c;
 ```
 Note that without the `std::move`, there would be no merging, as `t` may be a `TempSignal` but can't be bound to an r-value reference.
+
+## Update propagation
+
+Internally, each `SignalT<S>` stores a value of type `S`.
+When a signal is udpated, the following actions take place:
+``` C++
+void Update()
+{
+    S newValue = evaluate(predecessors.Value() ...);
+
+    if (currentValue != newValue)
+    {
+        currentValue = std::move(newValue);
+        D::PropagationPolicy::OnChange(*this);
+    }
+}
+```
+The propagation engine is responsible for calling `Update` on successors.
+It may not do so immediately, but order updates so that other predecessors that require updating in the same turn come first.
+This allows to eliminate repeated re-calculations. It also ensures that all values of `predecessors.Value()` are consistently from the current turn.
