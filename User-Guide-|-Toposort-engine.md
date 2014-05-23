@@ -7,7 +7,9 @@
   - [Issues](#issues)
 
 # Motivation
-Toposort is the strategy used by many reactive programming implementations to ensure that no node is updated before any successors that would be updated in the same turn. It is the primary (and only) engine for single-threaded updating, but supports parallel updates as well.
+Topological sorting of the graph nodes to decide on the update order is a common strategy among reactive programming implementations.
+
+For single-threaded updating, it can provide glitch freedom and update minimality with low overhead.
 
 # Usage
 The basic class template is `ToposortEngine<mode_tag>`. The following modes are supported:
@@ -25,14 +27,14 @@ Details
 =======
 
 ## Concept
-The toposort engine uses a topological sorting to order node updates. Each node is assigned a level, which is the maximum level of its predecessors plus 1. Nodes without any predecessors are at level 0.
+To apply the topological sorting, each node is assigned a level, which is the maximum level of its predecessors plus 1. Nodes without any predecessors are at level 0.
 
 This figure shows how the update propagation proceeds in level iterations after a node has been changed:
 
 <img src="images/toposort1.png" alt="Drawing" width="90%"/>
 
 ## Sequential algorithm
-Sequential toposort executes updates in the same thread that triggered the input. It can be implemented with a priority queue that's ordered by node level, but to reduce the number of swaps, we use the following algorithm:
+Sequential toposort executes updates in the same thread that triggered the input. It can be implemented with a priority queue that's ordered by node level, but to reduce the number of swaps, an improved algorithm is used:
 ```
 Q = Successors of changed input nodes
 
