@@ -13,7 +13,7 @@ Each article is divided into three sections:
 
 Motivation and tutorials explain the need for a given feature and demonstrate how to use it. The details section contains additional information about the inner workings, which is helpful when reasoning about performance implications.
 
-The guide should generally be read in the listed order, because sometimes features from a previous guide are referenced. This does not include the details sections - they can be skipped during the first read.
+The the articles should be read in the listed order, because examples may reference previously explained features. This does not include the details sections - they can be skipped during the first read.
 
 # Reference
 The API reference...
