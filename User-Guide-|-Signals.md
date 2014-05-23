@@ -7,6 +7,7 @@
 * [Details](#details)
   - [Graph model](#graph-model)
   - [Temporary signals](#temporary-signals)
+  - [Update propagation](#update-propagation)
 
 # Motivation
 Unlike in the early days of computing, where programs ran on static batches of input data, modern applications are interactive.
