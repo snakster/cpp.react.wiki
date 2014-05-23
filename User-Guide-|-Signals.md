@@ -490,10 +490,10 @@ Besides some overhead during creation due to the node merging, the extra cost of
 SignalT<int> x = (a + b) * c;
 ```
 1.  `a + b` returns a `TempSignal` `t`
-2. Since `t` is it r-value, it gets merged by `t * c`, which returns a `TempSignal` as well.
+2. Since `t` is an r-value, it gets merged by `t * c`, which returns a `TempSignal` as well.
 3. By assigning the `TempSignal` to a `Signal`, the extra type information is erased.
 
-There is one situation, where temporary signals linger around longer; that is, when using `auto`.
+There is one situation, where temporary signals stay around longer; that is, when using `auto`.
 This allows to request node merging manually, for example when creating a complex signal with several intermediate signals:
 ``` C++
 // t still has its TempSignal type
