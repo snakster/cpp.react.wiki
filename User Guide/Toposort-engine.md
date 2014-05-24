@@ -67,10 +67,10 @@ The `parallel_for` over `P` maps the total range of nodes to tasks based on node
 
 If a range does not exceed a certain weight threshold and is thus not splittable, there is no need to spawn additional tasks.
 
-The following image shows the actual thread mapping of a synthetic graph, consisting of lightweight nodes only (each thread has a unique color):
+The following image shows the actual thread mapping of a synthetic graph, consisting of lightweight nodes only:
 
 <p align="center">
-<img src="images/partoposort.png" alt="Drawing" width="220px"/>
+<img src="images/partoposort.png" alt="Drawing" width="250px"/>
 </p>
 
 Changes are propagated from top to bottom. and the unique colors indicate by which thread a node was updated. 
