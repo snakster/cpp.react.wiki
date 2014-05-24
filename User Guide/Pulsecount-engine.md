@@ -71,7 +71,7 @@ Function notifySuccessors(node, changed):
 
 Spawning a single task for every node update is generally wasteful, especially when considering lightweight nodes.
 For this reason, each task keeps a work queue that can hold several lightweight nodes.
-When the queue exceeds a certain size, it is split and half of it delegated to a new task.
+When the queue exceeds a certain size, it is split to delegate half of the work to a new task.
 
 The following pseudo-code describes this:
 ```
