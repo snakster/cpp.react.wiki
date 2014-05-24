@@ -110,6 +110,14 @@ After a certain number of splits, the task will switch to FILO/DFS for better th
 
 The counter initialization phase of the algorithm is parallelized with the same technique.
 
+As done before with parallel toposort, the following image shows the agglomeration on a live example:
+
+<p align="center">
+<img src="images/pulsecount.png" alt="Drawing" width="250px"/>
+</p>
+
+Each node is leightweight and the queue size is 8.
+
 ## Issues
 
 While the Pulsecount algorithm tries to account for lightweight nodes, using it to parallelize graphs that mostly consist of the latter is usually not worth it.
