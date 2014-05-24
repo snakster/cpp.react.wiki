@@ -67,6 +67,12 @@ The `parallel_for` over `P` maps the total range of nodes to tasks based on node
 
 This also means that if a range does not exceed a certain weight threshold and is thus not splittable, there is no need to spawn additional tasks.
 
+Here
+
+<p align="center">
+<img src="images/partoposort.png" alt="Drawing" width="180px"/>
+</p>
+
 ## Issues
 
 Parallel toposort can only advance to the next level after all updates of the current level are done. This can introduce unnecessary waiting, which results in sub-optimal parallel utilization. The following example shows this:
