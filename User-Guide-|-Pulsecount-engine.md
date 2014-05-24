@@ -28,8 +28,8 @@ The following pseudo-code describes the basic algorithm.
 
 ##### Phase 1
 ```
-Foreach changed input v:
-    initCounters(node)
+Foreach changed input node v:
+    initCounters(v)
 ```
 ```
 Function initCounters(node):
@@ -43,7 +43,7 @@ Function initCounters(node):
 
 ##### Phase 2
 ```
-Foreach changed input v:
+Foreach changed input node v:
     Spawn task:
         notifySuccessors(v, true)
 
