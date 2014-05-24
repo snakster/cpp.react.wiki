@@ -113,7 +113,7 @@ The counter initialization phase of the algorithm is parallelized with the same 
 As done before with parallel toposort, the following image shows the agglomeration on a live example:
 
 <p align="center">
-<img src="images/pulsecount.png" alt="Drawing" width="250px"/>
+<img src="images/pulsecount.png" alt="Drawing" width="500px"/>
 </p>
 
 Each node is leightweight and the queue size is 8.
