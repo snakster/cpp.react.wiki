@@ -65,13 +65,17 @@ The `parallel_for` over `P` maps the total range of nodes to tasks based on node
 <img src="images/toposort2.png" alt="Drawing" width="90%" />
 </p>
 
-This also means that if a range does not exceed a certain weight threshold and is thus not splittable, there is no need to spawn additional tasks.
+If a range does not exceed a certain weight threshold and is thus not splittable, there is no need to spawn additional tasks.
 
-Here
+The following image shows the actual thread mapping of a synthetic graph, consisting of lightweight nodes only (each thread has a unique color):
 
 <p align="center">
-<img src="images/partoposort.png" alt="Drawing" width="180px"/>
+<img src="images/partoposort.png" alt="Drawing" width="220px"/>
 </p>
+
+Changes are propagated from top to bottom. and the unique colors indicate by which thread a node was updated. 
+Each node has weight 1 and a range of nodes is splittable when its total weight exceeds 8.
+Note that as soon the parallelization starts, nodes next to each other in image are not necessarily next to each other in the range.
 
 ## Issues
 
@@ -83,4 +87,4 @@ Parallel toposort can only advance to the next level after all updates of the cu
 
 `op2` represents a computationally expensive operation, while `op1` finishes quickly. Nonetheless, the successor of `op1` can not be updated unless `op2` has completed as well, even though there's no dependency relation between the two.
 
-This means that toposort is well suited to parallelize wide and shallow graphs, but less so for deep graphs with multiple layers of heterogenous nodes. For this reason, other propagation engines should be preferred when it comes to parallelization.
+This means that toposort is well suited to parallelize wide and shallow graphs, but less so for deep graphs with multiple layers of heterogeneous nodes. For this reason, other propagation engines should be preferred when it comes to parallelization.
