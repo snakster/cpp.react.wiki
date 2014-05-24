@@ -73,7 +73,7 @@ The following image shows the actual thread mapping of a synthetic graph, consis
 <img src="images/partoposort.png" alt="Drawing" width="250px"/>
 </p>
 
-Changes are propagated from top to bottom. and the unique colors indicate by which thread a node was updated. 
+Changes are propagated from top to bottom. and the unique colors indicate which thread a node was updated by.
 Each node has weight 1 and a range of nodes is splittable when its total weight exceeds 8.
 Note that as soon the parallelization starts, nodes next to each other in image are not necessarily next to each other in the range.
 
