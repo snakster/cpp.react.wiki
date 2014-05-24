@@ -88,18 +88,18 @@ While Q is not empty
         If node was changed:
             Mark successor for update
 
-            Decrement counter of successor
-            If counter is greater zero:
-                Continue with next successor
+        Decrement counter of successor
+        If counter is greater zero:
+            Continue with next successor
 
-            If successor is heavyweight:
-                Spawn a dedicated task for heavyweight successor
+        If successor is heavyweight:
+            Spawn a dedicated task for heavyweight successor
 
-            Else:
-                Add successor to Q
+        Else:
+            Add successor to Q
 
-                If Q is full:
-                    Split Q and delegate half to new task
+            If Q is full:
+                Split Q and delegate half to new task
 ```
 The data structure used for the queue is a small fixed-size circular buffer allocated with the task itself.
 Each task keeps track of the number of times it has split its buffer.
