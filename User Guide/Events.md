@@ -17,10 +17,11 @@ This problem is resolved by introducing event streams as first class objects. As
 The underlying propagation engine is the same as used for signals, thus offering the same benefits of scalable updating and implicit parallelization.
 
 # Tutorials
-For each of the following tutorials, these two header files have to be included:
+For each of the following tutorials, these header files have to be included:
 ``` C++
 #include "react/Domain.h"
 #include "react/Event.h"
+#include "react/Observer.h"
 ```
 A domain is defined as:
 ``` C++
@@ -74,22 +75,97 @@ Earlier versions of the API allowed to omit the event argument completely if it'
 
 ## Merging event streams
 
+Events from multiple streams can be merged to a single stream:
+``` C++
+D::EventSourceT<> leftClick  = D::MakeEventSource();
+D::EventSourceT<> rightClick = D::MakeEventSource();
+
+D::EventsT<>      anyClick   = Merge(leftClick, rightClick);
+```
+``` C++
+Observe(anyClick, [] (Token) {
+    std::cout << "clicked" << std::endl;
+});
+
+leftClick.Emit();  // output: clicked
+rightClick.Emit(); // output: clicked
+```
+`EventSource` is to `Events` what `VarSignal` is to `Signal`.
+
+`Merge` takes a variable number of arguments, so more than two streams can be merged at once.
+
+An alternative is using the overloaded `|` operator for event streams:
+``` C++
+D::EventsT<> anyClick   = leftClick | rightClick;
+```
+
+It should be noted that if multiple source streams emit in the same turn, the merged stream will receive all of them.
+For the previous example this means if `leftClick` and `rightClick` emit a token simultaneously, `anyClick` receives two tokens.
+The order in which the merged events are received is not defined and can differ between compiler implementations.
+
 ## Filtering events
 
-## Transforming events
+``` C++
+D::EventSourceT<int> numbers = D::MakeEventSource();
+
+D::EventsT<int> greater10 = Filter(numbers, [] (int n) {
+    return n > 10;
+});
+```
+``` C++
+Observe(greater10, [] (int n) {
+    std::cout << n << std::endl;
+});
+
+numbers << 5 << 11 << 7 << 100; // output: 11, 100
+```
+
+## Transforming events 
+
+``` C++
+#inclue <utility>
+using std::pair;
+
+enum class ETag { normal, critical };
+
+using TaggedNum = pair<ETag,int>;
+
+D::EventSourceT<int>  numbers = D::MakeEventSource();
+D::EventsT<TaggedNum> tagged  = Transform(numbers, [] (int n) {
+    if (n > 10)
+        return TaggedNum{ ETag::critical, n };
+    else
+        return TaggedNum{ ETag::normal, n };
+});
+```
+``` C++
+Observe(tagged, [] (const TaggedNum& t) {
+    if (t.first == ETag::critical)
+        std::cout << "(critical) " << t.second << std::endl;
+    else
+        std::cout << "(normal)  " << t.second << std::endl;
+});
+
+numbers << 5;   // output: (normal) 5
+numbers << 20;  // output: (critical) 20
+```
 
 ## Queuing multiple inputs
 
+Queing multiple inputs in a single turn works analogously to signals:
 ``` C++
 D::DoTransaction([] {
     src << 1 << 2 << 3;
     src << 4;
 });
 ```
+It's possible to mix signal and event input in the same transaction.
+
+Unlike signals, where only the last value change for each signal is used, event streams will forward all queued values:
 ``` C++
 Observe(src, [] (int v) {
     std::cout << v << std::endl;
-}); // 1, 2, 3, 4
+}); // output: 1, 2, 3, 4
 ```
 
 # Details
