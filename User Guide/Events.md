@@ -163,6 +163,8 @@ It's possible to mix signal and event input in the same transaction.
 
 Unlike signals, where only the last value change for each signal is used, event streams will forward all queued values:
 ``` C++
+D::EventSourceT<int> src = D::MakeEventSource<int>();
+
 Observe(src, [] (int v) {
     std::cout << v << std::endl;
 }); // output: 1, 2, 3, 4
