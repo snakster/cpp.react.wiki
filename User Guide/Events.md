@@ -1,5 +1,5 @@
 * [Motivation](#motivation)
-* [Tutorials](#tutorials)
+* [Basics](#basics)
   - [Hello World](#hello-world)
   - [Merging event streams](#merging-event-streams)
   - [Filtering events](#filtering-events)
@@ -16,8 +16,8 @@ This problem is resolved by introducing event streams as first class objects. As
 
 The underlying propagation engine is the same as used for signals, thus offering the same benefits of scalable updating and implicit parallelization.
 
-# Tutorials
-For each of the following tutorials, these header files have to be included:
+# Basics
+For each of the following examples, these header files have to be included:
 ``` C++
 #include "react/Domain.h"
 #include "react/Event.h"
@@ -38,6 +38,7 @@ using std::string;
 D::EventSourceT<string> mySource = D::MakeEventSource<string>();
 ```
 Analogously to signals, `D::EventSourceT<E>` and `D::MakeEventSource<E>()` are aliases for `EventSource<D,E>` and `MakeEventSource<D,E>()`.
+`EventSource` and  `Events` are the respective counterparts of `VarSignal` and `Signal`.
 
 Next, we add an observer that prints strings emitted by `mySource`:
 ``` C++
@@ -45,16 +46,22 @@ Observe(mySource, [] (const string& s) {
     std::cout << s << std::endl;
 });
 ```
-
 Lastly, we emit a string from the source:
 ``` C++
 mySource << string("Hello world");
 
 // Or without the operator:
 mySource.Emit(string("Hello world"));
+
+// Or as a function call:
+mySource(string("Hello world"));
 ```
 Note that the opererator used here is `<<` and not `<<=` as used for signals.
 This is to indicate that event streams don't hold values, they only propagate them, whereas signal input combines assignment and change propagation.
+
+The syntactic alternatives are there to allow to distingish between several use cases.
+For instance, if an event is used like a function triggering an action, use function syntax.
+If it acts more like a data stream, use the stream syntax.
 
 It's not uncommon that the value type transported by an event stream is irrelevant and we are only interested in the fact that it happened.
 For instance, when a button has been clicked. In this case, the value type can be omitted.
@@ -69,6 +76,12 @@ Observe(helloWorldTrigger, [] (Token) {
 });
 
 helloWorldTrigger.Emit();
+
+// Stream-style:
+helloWorldTrigger << Token::value;
+
+// Function-style:
+helloWorldTrigger();
 ```
 Internally, the value transported by token streams is of type `Token`, hence an unnamed argument of this type was used for the lambda.
 Earlier versions of the API allowed to omit the event argument completely if it's a token, but for consistency reasons it always has to be declared now.
@@ -90,21 +103,20 @@ Observe(anyClick, [] (Token) {
 leftClick.Emit();  // output: clicked
 rightClick.Emit(); // output: clicked
 ```
-`EventSource` is to `Events` what `VarSignal` is to `Signal`.
-
 `Merge` takes a variable number of arguments, so more than two streams can be merged at once.
 
-An alternative is using the overloaded `|` operator for event streams:
+An alternative is using the overloaded `|` for merging:
 ``` C++
 D::EventsT<> anyClick   = leftClick | rightClick;
 ```
 
 It should be noted that if multiple source streams emit in the same turn, the merged stream will receive all of them.
-For the previous example this means if `leftClick` and `rightClick` emit a token simultaneously, `anyClick` receives two tokens.
+For the previous example this means if `leftClick` and `rightClick` emit a token simultaneously, `anyClick` receives both in the same turn.
 The order in which the merged events are received is not defined and can differ between compiler implementations.
 
 ## Filtering events
 
+Event streams can be filtered with `Filter`:
 ``` C++
 D::EventSourceT<int> numbers = D::MakeEventSource();
 
@@ -119,9 +131,12 @@ Observe(greater10, [] (int n) {
 
 numbers << 5 << 11 << 7 << 100; // output: 11, 100
 ```
+If the filter predicate function returns true for the passed value, it will be forwarded. Otherwise, it's filtered out.
 
 ## Transforming events 
 
+Events can be transformed with `Transform`.
+The following example tags a stream of numbers by wrapping them into a pair with their tag:
 ``` C++
 #inclue <utility>
 using std::pair;
