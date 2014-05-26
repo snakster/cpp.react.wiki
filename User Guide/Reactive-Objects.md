@@ -1,5 +1,5 @@
 * [Motivation](#motivation)
-* [Tutorials](#tutorials)
+* [Basics](#basics)
   - [Reactive class members](#Reactive-class-members)
   - [Signals of references](#signals-of-references)
   - [Dynamic signal references](#dynamic-signal-references)
@@ -10,9 +10,9 @@ The tutorials in the [Event]() and [Signal]() guides defined reactives in a glob
 but in practice the predominant use case should be defining them as class members.
 There is nothing fundamentally different about that.
 
-# Tutorials
+# Basics
 
-The following tutorials use this domain definition:
+The following examples use this domain definition:
 ``` C++
 #include "react/Domain.h"
 ```
@@ -22,7 +22,7 @@ REACTIVE_DOMAIN(D);
 
 ## Reactive class members
 
-We revisit the initial example from the Signal guide:
+We revisit the initial example from the signal guide:
 ``` C++
 #include "react/Signal.h"
 #include "react/Event.h"
@@ -39,7 +39,7 @@ public:
 };
 ```
 
-Qualifying the domain name before every type and function can be annoying.
+Qualifying the domain name before every type and function is tedious.
 Inside of class definitions, it can be avoided:
 ``` C++
 #include "react/Signal.h"
