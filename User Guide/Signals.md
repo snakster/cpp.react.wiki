@@ -1,5 +1,5 @@
 * [Motivation](#motivation)
-* [Tutorials](#tutorials)
+* [Basics](#basics)
   - [Hello World](#hello-world)
   - [Reacting to value changes](#reacting-to-value-changes)
   - [Creating complex signals](#creating-complex-signals)
@@ -28,8 +28,8 @@ Since the engine has the "whole picture", it can schedule updates more efficient
 
 It can even implicitly parallelize the updates, while automatically taking care of thread-safety and effective utilization of available parallel hardware.
 
-# Tutorials
-For each of the following tutorials, these two header files have to be included:
+# Basics
+For each of the following examples, these header files have to be included:
 ``` C++
 #include "react/Domain.h"
 #include "react/Signal.h"
@@ -148,6 +148,8 @@ This makes it easier to reason about the program behavior, and more importantly,
 That being said, we do need to print out the value _somewhere_, just not in the function that computes it.
 Instead, we create an observer of `xAbs`:
 ``` C++
+#include "Observer.h"
+
 Observe(xAbs, [] (int newValue) {
     std::cout << "xAbs changed to " << newValue << std::endl;
 });
@@ -328,6 +330,9 @@ The result is the same, and of the 3 versions, this one is probably the best. In
 
 Before we can address the topic, consider the following example:
 ``` C++
+#include <iostream>
+#include "Observer.h"
+
 D::VarSignalT<int> a = D::MakeVar(1);
 D::VarSignalT<int> b = D::MakeVar(1);
 
