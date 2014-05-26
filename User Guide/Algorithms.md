@@ -3,7 +3,7 @@
   - [Converting events to signals](#converting-events-to-signals)
   - [Converting signals to events](#converting-signals-to-events)
   - [Creating stateful signals](#creating-stateful-signals)
-  - [Using signals with containers](#using-signals-with-containers)  
+  - [Avoiding expensive copies](#avoiding-expensive-copies)
 * [Details](#details)
 
 # Motivation
@@ -21,7 +21,7 @@ The following tutorials use this domain definition:
 ``` C++
 REACTIVE_DOMAIN(D);
 ```
-For convenience, we include all headers:
+For convenience, all headers are included:
 ``` C++
 #include "react/Signal.h"
 #include "react/Event.h"
@@ -62,9 +62,9 @@ D::DoTransaction([&] {
 ## Converting signals to events
 The semantics of this conversion are to generate an event stream of changed signal values.
 This is similar to what we already did with signal observers, which react to value changes.
-The difference is that rather than applying side-effects, the changed value is forwarded as an event instead, so it can be processed further in the reactive system.
+The difference is that rather than applying side-effects, the changed value is forwarded as an event.
 
-The function to do this is `Monitor`:
+The function implementing the conversion is named `Monitor`:
 ``` C++
 class Employee : public ReactiveObject<D>
 {
@@ -166,10 +166,10 @@ public:
 };
 ```
 
-## Using signals with containers
+## Avoiding expensive copies
 
-Updating a signal usually involves copying its current value, moving the orignal into the passed function and comparing the result to the old value to decide whether it has been changed.
-For some types, i.e. containers, these operations are rather expensive as they repeated element-wise copying and comparing.
+Updating a signal usually involves copying its current value, moving the copy into the passed function and comparing the result to the old value to decide whether it has been changed.
+For some types, i.e. containers, these operations are rather expensive as they result in allocations and repeated element-wise copying and comparing.
 
 To avoid this, `Iterate` also supports pass-by non-const reference. This automatically enables, if the return type of the passed function is `void`.
 ``` C++
