@@ -104,7 +104,7 @@ While Q is not empty
 The data structure used for the queue is a small fixed-size circular buffer allocated with the task itself.
 Each task keeps track of the number of times it has split its buffer.
 Initially, it pushes nodes to the end of the queue and pops them from the front (FIFO), resulting in a BFS traversal.
-This is to fill the queue as quickly as possible and split close to "root" of the graph.
+This is to fill the queue as quickly as possible and split close to the graph root.
 
 After a certain number of splits, the task will switch to FILO/DFS for better throughput (splits become less likely, better locality).
 
