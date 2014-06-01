@@ -93,7 +93,7 @@ Company     company2( "ACME" );
 
 Employee    bob( company1 );
 
-bob.MyCompany.Observe([] (const Company& company) {
+Observe(bob.MyCompany, [] (const Company& company) {
     std::cout << "Bob works for " << company.Name << std::endl;
 });
 
