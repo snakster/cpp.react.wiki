@@ -30,53 +30,34 @@ We revisit the initial example from the signal guide:
 class Shape
 {
 public:
-    D::VarSignalT  Width   = D::MakeVar(0);
-    D::VarSignalT  Height  = D::MakeVar(0);
+    USING_REACTIVE_DOMAIN(D)
 
-    D::SignalT     Size    = width * height;
+    VarSignalT<int>  Width    = MakeVar<D>(0);
+    VarSignalT<int>  Height   = MakeVar<D>(0);
 
-    D::EventSourceT<> HasMoved = D::MakeEventSource();
+    SignalT<int>     Size     = width * height;
+
+    EventSourceT<>   HasMoved = MakeEventSource<D>();
 };
 ```
-
-Qualifying the domain name before every type and function is tedious.
-Inside of class definitions, it can be avoided:
-``` C++
-#include "react/Signal.h"
-#include "react/Event.h"
-#include "react/ReactiveObject.h"
-
-class Shape : public ReactiveObject<D>
-{
-public:
-    VarSignalT  width   = MakeVar(0);
-    VarSignalT  height  = MakeVar(0);
-
-    SignalT     size    = width * height;
-
-    EventSourceT<> HasMoved = MakeEventSource();
-};
-```
-By extending `ReactiveObject<D>`, the class inherits type aliases and wrapper functions for the given domain.
-Providing these aliases is all `ReactiveObject` does.
 
 We used C++11 in-class member initialization. Alternatively, we could've initialized the signals in the constructor:
-For both variants, it's important to mind the initialization order:
+For both variants, it's important to mind the order of declaration
 ``` C++
-class Shape : public ReactiveObject<D>
+class Shape
 {
 public:
-    VarSignalT      Width;
-    VarSignalT      Height;
-    SignalT         Size;
+    SignalT<int>    Size;
+    VarSignalT<int> Width;
+    VarSignalT<int> Height;
     EventSourceT<>  HasMoved;
 
     Shape() :
-        // Things break because Width and Height are still unitialized at this point
-        Size{ Width * Height }, 
-        Width{ MakeVar(0) },
-        Height{ MakeVar(0) },
-        HasMoved{ MakeEventSource() }
+        // Breaks because Width and Height are still uninitialized at this point
+        Size( Width * Height ), 
+        Width( MakeVar<D>(0) ),
+        Height( MakeVar<D>(0) ),
+        HasMoved( MakeEventSource<D>() )
     {}
 };
 ```
@@ -94,21 +75,23 @@ public:
     {}
 };
 
-class Employee : public ReactiveObject<D>
+class Employee
 {
 public:
+    USING_REACTIVE_DOMAIN(D)
+
     VarSignalT<Company&> MyCompany;
 
     Employee(Company& company) :
-        MyCompany{ MakeVar(std::ref(company)) }
+        MyCompany( MakeVar<D>(std::ref(company)) )
     {}
 };
 ```
 ``` C++
-Company     company1{ "MetroTec" };
-Company     company2{ "ACME" };
+Company     company1( "MetroTec" );
+Company     company2( "ACME" );
 
-Employee    bob{ company1 };
+Employee    bob( company1 );
 
 bob.MyCompany.Observe([] (const Company& company) {
     std::cout << "Bob works for " << company.Name << std::endl;
@@ -127,10 +110,12 @@ Continuing from on the previous tutorial, consider that the company name is not 
 #include <string>
 using std::string;
 
-class Company : public ReactiveObject<D>
+class Company
 {
 public:
-    VarSignal<string> Name;
+    USING_REACTIVE_DOMAIN(D)
+
+    VarSignalT<string> Name;
 
     Company(const char* name) :
         Name{ name }
