@@ -35,7 +35,7 @@ We start by creating an `EventSource` that can emit strings:
 #include <string>
 using std::string;
 
-D::EventSourceT<string> mySource = D::MakeEventSource<string>();
+D::EventSourceT<string> mySource = MakeEventSource<D,string>();
 ```
 Analogously to signals, `D::EventSourceT<E>` and `D::MakeEventSource<E>()` are aliases for `EventSource<D,E>` and `MakeEventSource<D,E>()`.
 `EventSource` and  `Events` are the respective counterparts of `VarSignal` and `Signal`.
@@ -68,7 +68,7 @@ For instance, when a button has been clicked. In this case, the value type can b
 
 We create a second version of the "Hello world" program to demonstrate this:
 ``` C++
-D::EventSourceT<> helloWorldTrigger = D::MakeEventSource();
+D::EventSourceT<> helloWorldTrigger = MakeEventSource<D>();
 ```
 ``` C++
 Observe(helloWorldTrigger, [] (Token) {
@@ -90,8 +90,8 @@ Earlier versions of the API allowed to omit the event argument completely if it'
 
 Events from multiple streams can be merged to a single stream:
 ``` C++
-D::EventSourceT<> leftClick  = D::MakeEventSource();
-D::EventSourceT<> rightClick = D::MakeEventSource();
+D::EventSourceT<> leftClick  = MakeEventSource<D>();
+D::EventSourceT<> rightClick = MakeEventSource<D>();
 
 D::EventsT<>      anyClick   = Merge(leftClick, rightClick);
 ```
@@ -118,7 +118,7 @@ The order in which the merged events are received is not defined and can differ 
 
 Event streams can be filtered with `Filter`:
 ``` C++
-D::EventSourceT<int> numbers = D::MakeEventSource();
+D::EventSourceT<int> numbers = MakeEventSource<D,int>();
 
 D::EventsT<int> greater10 = Filter(numbers, [] (int n) {
     return n > 10;
@@ -145,7 +145,7 @@ enum class ETag { normal, critical };
 
 using TaggedNum = pair<ETag,int>;
 
-D::EventSourceT<int>  numbers = D::MakeEventSource();
+D::EventSourceT<int>  numbers = MakeEventSource<D,int>();
 D::EventsT<TaggedNum> tagged  = Transform(numbers, [] (int n) {
     if (n > 10)
         return TaggedNum{ ETag::critical, n };
@@ -178,7 +178,7 @@ It's possible to mix signal and event input in the same transaction.
 
 Unlike signals, where only the last value change for each signal is used, event streams will forward all queued values:
 ``` C++
-D::EventSourceT<int> src = D::MakeEventSource<int>();
+D::EventSourceT<int> src = MakeEventSource<D,int>();
 
 Observe(src, [] (int v) {
     std::cout << v << std::endl;
