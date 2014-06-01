@@ -118,7 +118,7 @@ public:
     VarSignalT<string> Name;
 
     Company(const char* name) :
-        Name{ name }
+        Name( MakeVar<D>(string( name ) )
     {}
 };
 ```
