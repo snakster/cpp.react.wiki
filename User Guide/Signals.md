@@ -10,7 +10,7 @@
   - [Update propagation](#update-propagation)
 
 # Motivation
-Modern applications are usually interactive. As such, they have to react to dynamic inputs and update the program state accordingly.
+These days, many programs are interactive. As such, they have to react to dynamic inputs and update the program state accordingly.
 Due to data inter-dependencies, the effects of such changes may ripple through the program as cascading updates.
 
 Implementing this propagation manually is tedious and error-prone.
@@ -62,7 +62,7 @@ To omit the domain name from type declarations, the macro `USING_REACTIVE_DOMAIN
 
 A `VarSignal` is similar to a regular variable.
 Its inner value can be read imperatively with `myString.Value()` and changed with `myString.Set(x)`.
-An alternative method for changing the value of a `VarSignal` the overloaded `<<=` operator, i.e. `myString <<= x`.
+An alternative method for changing the value of a `VarSignal` is the overloaded `<<=` operator, i.e. `myString <<= x`.
 This should not be mixed up with the assignment operator, which is reserved to assign the signal itself, not the inner value.
 
 So far that's not very reactive, so let's make it more interesting.
@@ -95,7 +95,7 @@ bothWords <<= "Hello World?"; // No it wouldn't. Only VarSignals use imperative 
 ```
 Unlike `VarSignal`, the value of a `Signal` cannot be modified directly.
 Instead, it is the return value of a function.
-With `MakeSignal`, we have connected the values of the signals (i.e. of type `VarSignal`or `Signal`) in the `With(...)` expression to the function arguments of `concatFunc`.
+With `MakeSignal`, we have connected the values of the signals in the `With(...)` expression to the function arguments of `concatFunc`.
 The value type of the created signal matches the return type of the function.
 The value of `bothWords` is automatically set by calling `concatFunc(firstWord.Value(), secondWord.Value())`.
 This happens to set the initial value. and when `firstWord` or `secondWord` have been changed.
@@ -103,15 +103,14 @@ This happens to set the initial value. and when `firstWord` or `secondWord` have
 The `With` utility function creates a `SignalPack` from a variable number of given signals.
 A single signal can be used directly as the first argument, but multiple signals are usually wrapped in `SignalPack` instead of passing them directly.
 
-The function passed to MakeSignal can be anything with an `()` operator, including lambdas or function objects:
+`MakeSignal` accepts any type of function, including lambdas:
 ``` C++
 MakeSignal(With(firstWord,secondWord), [] (string first, string second) {
     return first + string(" ") + second;
 });
 ```
-The `Width(...), func` construct will appear frequently in other parts of the API.
 
-Our code can be made even more concise, because the body of `concatFunc` consists of operators only:
+The code can be made even more concise, because the body of `concatFunc` consists of operators only:
 ``` C++
 SignalT<string> bothWords = firstWord + string( " " ) + secondWord;
 ```
@@ -144,8 +143,7 @@ This is problematic, because now the function to compute `xAbs` is no longer a p
 In general, a function used to calculate a signal value should do only that; it should not cause side effects or depend on values other than its arguments.
 This makes it easier to reason about the program behavior, and more importantly, you can allow the internal propagation engine to parallelize updates without having to worry about data races.
 
-That being said, we do need to print out the value _somewhere_, just not in the function that computes it.
-Instead, we create an observer of `xAbs`:
+Instead of printing the value in the function that computes it, we create an observer of `xAbs`:
 ``` C++
 #include "Observer.h"
 
@@ -226,6 +224,8 @@ D::DoTransaction([] {
 ```
 
 ## Creating complex signals
+Signals can be combined to create more complex expressions, as shown in the next example.
+
 For two operands `a` and `b`, we want to compute sum, difference and product, get the respective expression as a string, put it into a pair together with the result and put those into a vector.
 
 First, we set up some type definitions and helper functions:
@@ -375,7 +375,7 @@ SignalT<ExprVectT> expressions = MakeSignal(With(a,b), [] (int a, int b) {
     return result;
 });
 ```
-The result is the same, and of the 3 versions, this one is probably the best. In the details section the performance implications between version 2 and 3 are discussed further.
+The result is the same, and of the 3 versions, this one seems to be the most feasible.
 
 # Details
 
@@ -462,10 +462,10 @@ SignalT<int> xLift = MakeSignal
 (
     With
     (
-        MakeSignal(With(a,b), AddFunctor{}),
+        MakeSignal(With(a,b), AddFunctor( )),
         c
     ),
-    MultFunctor{}
+    MultFunctor( )
 );
 ```
 The overloaded operators create a new signal with a function that wraps their operation on the values of the signals.
@@ -505,10 +505,10 @@ auto x = std::move(t) * c;
 ```
 Note that without the `std::move`, there would be no merging, as `t` may be a `TempSignal` but can't be bound to an r-value reference.
 
-## Update propagation
+## Update propagation internals
 
 Internally, each `SignalT<S>` stores a value of type `S`.
-When a signal is udpated, the following actions take place:
+When a signal is updated, the following actions take place:
 ``` C++
 void Update()
 {
