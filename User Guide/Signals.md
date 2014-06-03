@@ -2,8 +2,8 @@
 * [Basics](#basics)
   - [Hello World](#hello-world)
   - [Reacting to value changes](#reacting-to-value-changes)
-  - [Creating complex signals](#creating-complex-signals)
   - [Changing multiple inputs](#changing-multiple-inputs)
+  - [Creating complex signals](#creating-complex-signals)
 * [Details](#details)
   - [Graph model](#graph-model)
   - [Temporary signals](#temporary-signals)
@@ -167,6 +167,64 @@ x <<= -3;   // output: xAbs changed to 3
 x <<=  3;   // no output, xAbs is still 3
 ```
 
+## Changing multiple inputs
+
+Consider the following example:
+``` C++
+#include "Observer.h"
+
+USING_REACTIVE_DOMAIN(D)
+
+VarSignalT<int> a = MakeVar<D>(1);
+VarSignalT<int> b = MakeVar<D>(1);
+
+SignalT<int>     x = a + b;
+SignalT<int>     y = a + b;
+SignalT<int>     z = x + y;
+```
+``` C++
+Observe(z, [] (int newValue) {
+    std::cout << "z changed to " << newValue << std::endl;
+});
+
+a <<= 2;
+```
+How many outputs does this generate?
+After `a` is changed, the change is propagated to `x` and `y`. `z` depends on both of them, so it could be updated twice.
+But there will be just one output: z changed to 6. All propagation engines are guaranteed to be _output-minimal_.
+This means that for a single propagation turn, no observer is going be called more than once.
+The input to `a` executes a single turn. `a <<= 2 <<= 3` executes two turns.
+
+Does this also mean that internally `z` is only updated once?
+Not necessarily, but most engines are also _update-minimal_, which extends the previous guarantee to all reactive values,
+i.e. no reactive value is going to be updated more than once during a turn.
+
+For
+``` C++
+a <<= 2; // output: z changed to 6
+b <<= 2; // output: z changed to 8
+```
+there are two outputs. Here's how to avoid the intermediate result:
+``` C++
+D::DoTransaction([] {
+    a <<= 2;
+    b <<= 2; 
+}); // output: z changed to 8
+```
+Input inside the function passed to `DoTransaction` does not immediately start a turn, but rather waits until the function returns.
+Then the changes of all inputs are propagated in a single turn.
+Besides offering a performance gain, this allows to process related inputs together.
+
+If there are multiple inputs to the same signal, all but the last one are discarded:
+``` C++
+a <<= 3; // output: z changed to 10
+
+D::DoTransaction([] {
+    a <<= 4;
+    a <<= 3; 
+}); // still 3, no change and no turn
+```
+
 ## Creating complex signals
 For two operands `a` and `b`, we want to compute sum, difference and product, get the respective expression as a string, put it into a pair together with the result and put those into a vector.
 
@@ -318,64 +376,6 @@ SignalT<ExprVectT> expressions = MakeSignal(With(a,b), [] (int a, int b) {
 });
 ```
 The result is the same, and of the 3 versions, this one is probably the best. In the details section the performance implications between version 2 and 3 are discussed further.
-
-## Changing multiple inputs
-
-Before we can address the topic, consider the following example:
-``` C++
-#include "Observer.h"
-
-USING_REACTIVE_DOMAIN(D)
-
-VarSignalT<int> a = MakeVar<D>(1);
-VarSignalT<int> b = MakeVar<D>(1);
-
-SignalT<int>     x = a + b;
-SignalT<int>     y = a + b;
-SignalT<int>     z = x + y;
-```
-``` C++
-Observe(z, [] (int newValue) {
-    std::cout << "z changed to " << newValue << std::endl;
-});
-
-a <<= 2;
-```
-How many outputs does this generate?
-After `a` is changed, the change is propagated to `x` and `y`. `z` depends on both of them, so it could be updated twice.
-But there will be just one output: z changed to 6. All propagation engines are guaranteed to be _output-minimal_.
-This means that for a single propagation turn, no observer is going be called more than once.
-The input to `a` executes a single turn. `a <<= 2 <<= 3` executes two turns.
-
-Does this also mean that internally `z` is only updated once?
-Not necessarily, but most engines are also _update-minimal_, which extends the previous guarantee to all reactive values,
-i.e. no reactive value is going to be updated more than once during a turn.
-
-For
-``` C++
-a <<= 2; // output: z changed to 6
-b <<= 2; // output: z changed to 8
-```
-there are two outputs. Here's how to avoid the intermediate result:
-``` C++
-D::DoTransaction([] {
-    a <<= 2;
-    b <<= 2; 
-}); // output: z changed to 8
-```
-Input inside the function passed to `DoTransaction` does not immediately start a turn, but rather waits until the function returns.
-Then the changes of all inputs are propagated in a single turn.
-Besides offering a performance gain, this allows to process related inputs together.
-
-If there are multiple inputs to the same signal, all but the last one are discarded:
-``` C++
-a <<= 3; // output: z changed to 10
-
-D::DoTransaction([] {
-    a <<= 4;
-    a <<= 3; 
-}); // still 3, no change and no turn
-```
 
 # Details
 
