@@ -7,7 +7,8 @@ Contains the base class for reactive domains and the macro to define them.
 * [Classes](#classes)
   - [DomainBase](#domainbase)
 * [Macros](#macros)
-  - [REACTIVE_DOMAIN](#reactivedomain)
+  - [REACTIVE_DOMAIN](#reactive_domain)
+  - [USING_REACTIVE_DOMAIN](#using_reactive_domain)
 
 # Classes
 
@@ -34,28 +35,19 @@ namespace react
         template <typename S>
         using VarSignalT = VarSignal<D,S>;
 
-        template <typename E = EventToken>
+        template <typename E = Token>
         using EventsT = Events<D,E>;
 
-        template <typename E = EventToken>
+        template <typename E = Token>
         using EventSourceT = EventSource<D,E>;
 
         using ObserverT = Observer<D>;
 
-        using ReactiveLoopT = ReactiveLoop<D>;
+        using ReactorT = Reactor<D>;
 
         // Run given function in transaction mode
         static void DoTransaction(F&& func);
         static void DoTransaction(TurnFlagsT flags, F&& func);
-
-        // Equivalent to react::MakeVar<D>(value)
-        static VarSignalT<S> MakeVar(V&& value);
-
-        // Equivalent to react::MakeEventSource<D,E>()
-        static EventSourceT<E> MakeEventSource();
-
-        // Equivalent to react::MakeEventSource<D>()
-        static EventSourceT<> MakeEventSource();
     };
 }
 ```
@@ -91,15 +83,6 @@ The purpose of this is
 
 (1) uses the default turn flags for the transaction. (2) allows to set flags explicitly.
 
-#### MakeVar, MakeSignal, MakeEventSource
-###### Syntax
-``` C++
-TODO
-```
-
-###### Semantics
-TODO
-
 # Macros
 
 ## REACTIVE_DOMAIN
@@ -109,6 +92,32 @@ REACTIVE_DOMAIN(name, ...)
 ```
 
 ###### Semantics
-Defines a reactive domain `name`, declared as `class name : public DomainBase<name>`. Also initializes static data.
+Defines a reactive domain `name`, declared as `class name : public DomainBase<name>`. Also initializes static data for this domain.
 
 The optional parameter is the propagation engine. If omitted, `Toposort<sequential>` is used as default.
+
+## USING_REACTIVE_DOMAIN
+###### Syntax
+``` C++
+USING_REACTIVE_DOMAIN(name)
+```
+
+###### Semantics
+Defines the following type aliases for the given domain name in the current scope:
+``` C++
+template <typename S>
+using SignalT = Signal<name,S>;
+
+template <typename S>
+using VarSignalT = VarSignal<name,S>;
+
+template <typename E = Token>
+using EventsT = Events<name,E>;
+
+template <typename E = Token>
+using EventSourceT = EventSource<name,E>;
+
+using ObserverT = Observer<name>;
+
+using ReactorT = Reactor<name>;
+```
