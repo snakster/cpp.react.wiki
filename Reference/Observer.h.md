@@ -28,8 +28,12 @@ template <typename D>
 class Observer
 {
 public:
+    // Constructor
     Observer();
     Observer(Observer&& other);
+
+    // Assignemnt
+    Observer& operator=(Observer&& other)
 
     bool IsValid() const;
 
@@ -48,7 +52,11 @@ template <typename D>
 class ScopedObserver
 {
 public:
+    // Constructor
     ScopedObserver(Observer<D>&& obs);
+
+    // Assignemnt
+    Observer& operator=(Observer&& other)
 };
 ```
 
