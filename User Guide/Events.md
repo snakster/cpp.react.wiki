@@ -8,7 +8,7 @@
 * [Details](#details)
 
 # Motivation
-The previously introduced signals revolve around change propagation of persistent data, but those are not the only types events that exist in a program.
+The previously introduced signals handle data changes, but those are not the only types events that exist in a program.
 Button presses or the resize of a window are not something that is meant to be stored; they should rather should trigger certain actions.
 
 When implemented with basic callback registries, things get difficult as soon as actions can no longer be attributed to a single event cause, but happen under more complex conditions.
