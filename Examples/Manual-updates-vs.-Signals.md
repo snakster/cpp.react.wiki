@@ -165,13 +165,15 @@ This implementation solves all of the above mentioned problems:
 
 using namespace react;
 
-REACTIVE_DOMAIN(D);
+REACTIVE_DOMAIN(D)
 
-class Entity : public ReactiveObject<D>
+class Entity
 {
 public:
-    VarSignalT<int> Width   = MakeVar(0);
-    VarSignalT<int> Height  = MakeVar(0);
+    USING_REACTIVE_DOMAIN(D)
+
+    VarSignalT<int> Width   = MakeVar<D>(0);
+    VarSignalT<int> Height  = MakeVar<D>(0);
     SignalT<int>    Size    = Width * Height;
 };
 ```
@@ -192,11 +194,11 @@ But behind the scenes, it still does everything it does in Solution 2, i.e. only
 Every reactive value automatically supports registration of callbacks (they are called observers here):
 ``` C++
 // Callback on change
-myEntity.Size.Observe([] (int newSize) {
+Observe(myEntity.Size, [] (int newSize) {
     redraw();
 });
 
 // Those work, too
-myEntity.Width.Observe([] (int newWidth) { ... });
-myEntity.Height.Observe([] (int newHeight) { ... });
+Observe(myEntity.Width, [] (int newWidth) { ... });
+Observe(myEntity.Height, [] (int newHeight) { ... });
 ```
