@@ -5,7 +5,7 @@
 Contains the event stream template classes and functions.
 
 * [Constants](#constants)
-  - [EventToken](#eventtoken)
+  - [Token](#token)
 * [Classes](classes)
   - [Events](#events)
   - [EventSource](#eventsource)
@@ -21,7 +21,7 @@ Contains the event stream template classes and functions.
 
 # Constants
 
-## EventToken
+## Token
 
 ###### Description
 This class is used as value type of token streams, which emit events without any value other than the fact that they occurred.
