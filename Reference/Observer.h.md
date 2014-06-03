@@ -7,7 +7,6 @@ Contains the observer template classes and functions.
 * [Classes](#classes)
   - [Observer](#observer)
   - [ScopedObserver](#scopedobserver)
-  - [TempSignal](#tempsignal)
 * [Functions](#functions)
   - [Observe](#observe)
   - [DetachAllObservers](#detachallobservers)
