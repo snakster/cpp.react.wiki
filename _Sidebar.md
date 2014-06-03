@@ -16,7 +16,6 @@ Reference
 * [Domain.h](Domain.h)
 * [Event.h](Event.h)
 * [Observer.h](Observer.h)
-* [ReactiveObject.h](ReactiveObject.h)
 * [Reactor.h](Reactor.h)
 * [Signal.h](Signal.h)
 * [TypeTraits.h](TypeTraits.h)
