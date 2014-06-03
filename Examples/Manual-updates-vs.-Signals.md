@@ -1,6 +1,6 @@
 This example demonstrates, how even a simple case of manual change propagation results in a disproportionate amount of additional code, and how signals can be used to accomplish the same thing in a more concise and safe manner.
 
-# Problem
+# Problem statement
 Here's a class `Entity` with two dimensions `Width` and `Height` that can be changed imperatively:
 ``` C++
 class Entity
