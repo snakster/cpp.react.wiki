@@ -42,6 +42,10 @@ namespace react
         Signal(const Signal&);
         Signal(Signal&&);
 
+        // Assignment
+        Signal& operator=(const Signal&);
+        Signal& operator=(Signal&& other);
+
         // Tests if two Signal instances are equal
         bool Equals(const Signal& other) const;
 
@@ -144,6 +148,10 @@ namespace react
         VarSignal(const VarSignal&);
         VarSignal(VarSignal&&);
 
+        // Assignment
+        VarSignal& operator=(const VarSignal&);
+        VarSignal& operator=(VarSignal&& other);
+
         // Set new signal value
         void Set(const S& newValue);
         void Set(S&& newValue);
@@ -206,6 +214,10 @@ namespace
         TempSignal();
         TempSignal(const TempSignal&);
         TempSignal(TempSignal&&);
+
+        // Assignment
+        TempSignal& operator=(const TempSignal&);
+        TempSignal& operator=(TempSignal&& other);
     };
 }
 ```
@@ -230,9 +242,6 @@ namespace react
 
     // Creates a new signal by flattening a signal of a signal
     Signal<D,T> Flatten(const Signal<D,Signal<D,T>>& other);
-
-    // Creates an observer of the given signal
-    Observer<D> Observe(const Signal<D,S>& subject, F&& func);
 } 
 ```
 
