@@ -10,8 +10,7 @@
   - [Update propagation](#update-propagation)
 
 # Motivation
-Unlike in the early days of computing, where programs ran on static batches of input data, modern applications are interactive.
-This introduces the requirement for _reactive_ systems, which react to dynamic inputs and update the program state accordingly.
+Modern applications are usually interactive. As such, they have to react to dynamic inputs and update the program state accordingly.
 Due to data inter-dependencies, the effects of such changes may ripple through the program as cascading updates.
 
 Implementing this propagation manually is tedious and error-prone.
@@ -29,33 +28,37 @@ Since the engine has the "whole picture", it can schedule updates more efficient
 It can even implicitly parallelize the updates, while automatically taking care of thread-safety and effective utilization of available parallel hardware.
 
 # Basics
-For each of the following examples, these header files have to be included:
+We assume the following set up for each of the following examples:
 ``` C++
 #include "react/Domain.h"
 #include "react/Signal.h"
+
+#include <iostream>
+// ... include any additional required std headers
+
+using std::cout;
+using std::endl;
+
+using namespace react;
+
+REACTIVE_DOMAIN(D)
 ```
 
 `Signal.h` defines the signal functionality and `Domain.h` allows to define a new reactive domain.
 Purpose of the latter is explained later; for now, it suffices to know that each reactive type (and that includes signals) is tagged with a domain.
-
-A domain named `D` is defined like this:
-``` C++
-REACTIVE_DOMAIN(D);
-```
+The last line defines a reactive domain named `D`.
 You are free to pick a different name and define multiple domains, but reactives of different domains can not be combined.
 
 ## Hello World
 
 We start by creating a `VarSignal` that holds the string "Hello World":
 ``` C++
-#include <string>
-
 using std::string;
 
-D::VarSignalT<string> myString = D::MakeVar(string("Hello world"));
+D::VarSignalT<string> myString = MakeVar<D>(string( "Hello world" ));
 ```
-`D::VarSignalT<S>` and `D::MakeVar(...)` are aliases for `VarSignal<D,S>` and `MakeVar<D>(...)`.
-Putting the domain name in front is arguably easier to read.
+`D::VarSignalT<S>` is an alias for `VarSignal<D,S>`. Putting the domain name in front is arguably easier to read.
+To omit the domain name from type declarations, the macro `USING_REACTIVE_DOMAIN(name)` can be used to define aliases for all reactive types of the given domain.
 
 A `VarSignal` is similar to a regular variable.
 Its inner value can be read imperatively with `myString.Value()` and changed with `myString.Set(x)`.
@@ -65,30 +68,26 @@ This should not be mixed up with the assignment operator, which is reserved to a
 So far that's not very reactive, so let's make it more interesting.
 We define a `VarSignal` for each word and create a signal that concatenates them:
 ``` C++
-// The concat function
 string concatFunc(string first, string second) {
     return first + string(" ") + second;
 };
 ```
 ``` C++
+USING_REACTIVE_DOMAIN(D)
+
 // The two words
-D::VarSignalT<string>   firstWord  = D::MakeVar(string("Change"));
-D::VarSignalT<string>   secondWord = D::MakeVar(string("me!"));
+VarSignalT<string> firstWord  = MakeVar<D>(string( "Change" ));
+VarSignalT<string> secondWord = MakeVar<D>(string( "me!" ));
 
 // A signal that concatenates both words
-D::SignalT<string>      bothWords  = MakeSignal(With(firstWord,secondWord), &concatFunc);
+SignalT<string> bothWords = MakeSignal(With(firstWord,secondWord), concatFunc);
 ```
 ``` C++
-#include <iostream>
-
-std::cout  << bothWords.Value() << std::endl; // output: "Change me!"
-firstWord  <<= string("Hello");
-std::cout  << bothWords.Value() << std::endl; // output: "Hello me!"
-secondWord <<= string("World");
-std::cout  << bothWords.Value() << std::endl; // output: "Hello World"
+cout << bothWords.Value() << endl; // output: "Change me!"
+firstWord  <<= string( "Hello" );
+secondWord <<= string( "World" );
+cout << bothWords.Value() << endl; // output: "Hello World"
 ```
-
-
 
 Would this work, too?
 ``` C++
@@ -103,7 +102,8 @@ This happens to set the initial value. and when `firstWord` or `secondWord` have
 
 The `With` utility function creates a `SignalPack` from a variable number of given signals.
 A single signal can be used directly as the first argument, but multiple signals are usually wrapped in `SignalPack` instead of passing them directly.
-This allows them to be put in front of the function, which is more readable when used with lambdas:
+
+The function passed to MakeSignal can be anything with an `()` operator, including lambdas or function objects:
 ``` C++
 MakeSignal(With(firstWord,secondWord), [] (string first, string second) {
     return first + string(" ") + second;
@@ -113,31 +113,30 @@ The `Width(...), func` construct will appear frequently in other parts of the AP
 
 Our code can be made even more concise, because the body of `concatFunc` consists of operators only:
 ``` C++
-D::SignalT<string> bothWords = firstWord + string(" ") + secondWord;
+SignalT<string> bothWords = firstWord + string( " " ) + secondWord;
 ```
-
-Most unary and binary operators (see Reference for details) are overloaded to automatically _lift_ expressions with a signal operand to create new signals.
-
 The definition of `bothWords` now essentially is the body of the function used to calculate it.
-This example will be revisited in the details section to explain what exactly is going on behind the scenes.
+Most unary and binary operators (see Reference for details) are overloaded to automatically lift expressions with a signal operand to create new signals.
 
 ## Reacting to value changes
 
 Here's a signal that computes the absolute value of an integer:
 ``` C++
-D::VarSignalT<int> x    = D::MakeVar(1);
-D::SignalT<int>    xAbs = MakeSignal(x, [] (int x) { return std::abs(x); };
+USING_REACTIVE_DOMAIN(D)
+
+VarSignalT<int> x    = MakeVar<D>(1);
+SignalT<int>    xAbs = MakeSignal(x, [] (int x) { return std::abs(x); };
 // Note: There exist several overloads for std::abs().
-// Otherwise, using &std::abs` would have worked, too.
+// Otherwise, using std::abs directly would have worked, too.
 ```
 We want to print out the current value of `xAbs` after every change.
 `xAbs.Value()` allows to get the current value at any time, but constantly polling that is not feasible.
 Technically, we could add the output during the computation itself:
 ``` C++
-D::SignalT<int> xAbs = MakeSignal(x, [] (int x) {
+SignalT<int> xAbs = MakeSignal(x, [] (int x) {
     auto result = std::abs(x);
     // Note: Don't actually do this, it's wrong.
-    std::cout << "xAbs changed to " << result << std::endl;
+    cout << "xAbs changed to " << result << endl;
     return result;
 });
 ```
@@ -151,7 +150,7 @@ Instead, we create an observer of `xAbs`:
 #include "Observer.h"
 
 Observe(xAbs, [] (int newValue) {
-    std::cout << "xAbs changed to " << newValue << std::endl;
+    cout << "xAbs changed to " << newValue << endl;
 });
 ```
 The passed callback function is called when the value of the observed signal changes.
@@ -171,21 +170,30 @@ x <<=  3;   // no output, xAbs is still 3
 ## Creating complex signals
 For two operands `a` and `b`, we want to compute sum, difference and product, get the respective expression as a string, put it into a pair together with the result and put those into a vector.
 
-First, we set up some definitions:
+First, we set up some type definitions and helper functions:
 ``` C++
-#include <functional>
-#include <utility>
-#include <string>
-#include <vector>
+USING_REACTIVE_DOMAIN(D)
 
 using std::string;
-using std::vector;
 
-using PairT = std::pair<string,int>;
+using ExprPairT = std::pair<string,int>;
+using ExprVectT = std::vector<ExprPairT>;
 
 string makeExprStr(int a, int b, const char* op)
 {
-    return std::to_string(a) + string(op) + std::to_string(b);
+    return std::to_string(a) + string( op ) + std::to_string(b);
+}
+
+ExprPairT makeExprPair(const string& s, int v)
+{
+    return std::make_pair(s, v);
+}
+
+void printExpressions(const ExprVectT& expressions)
+{
+    cout << "Expressions: " << endl;
+    for (const auto& p : expressions)
+        cout << "\t" << p.first << " is " << p.second << endl;
 }
 ```
 
@@ -195,44 +203,41 @@ From here on, we will explore multiple possible implemenations.
 In the first implemenation, we successively define intermediate signals:
 
 ``` C++
-// Input operands
-D::VarSignalT<int> a = D::MakeVar(1);
-D::VarSignalT<int> b = D::MakeVar(2);
+    // Input operands
+    VarSignalT<int> a = MakeVar<D>(1);
+    VarSignalT<int> b = MakeVar<D>(2);
 
-// Calculations
-D::SignalT<int> sum  = a + b;
-D::SignalT<int> diff = a - b;
-D::SignalT<int> prod = a * b;
+    // Calculations
+    SignalT<int> sum  = a + b;
+    SignalT<int> diff = a - b;
+    SignalT<int> prod = a * b;
 
-// Stringified expressions
-D::SignalT<string> sumExpr =
-    MakeSignal(With(a,b), std::bind(
-        makeExprStr, std::placeholders::_1, std::placeholders::_2, "+"));
+    using std::placeholders::_1;
+    using std::placeholders::_2;
 
-D::SignalT<string> diffExpr =
-    MakeSignal(With(a,b), std::bind(
-        makeExprStr, std::placeholders::_1, std::placeholders::_2, "-"));
+    // Stringified expressions
+    SignalT<string> sumExpr =
+        MakeSignal(With(a,b), bind(makeExprStr, _1, _2, "+"));
 
-D::SignalT<string> prodExpr =
-    MakeSignal(With(a,b), std::bind(
-        makeExprStr, std::placeholders::_1, std::placeholders::_2, "*"));
+    SignalT<string> diffExpr =
+        MakeSignal(With(a,b), bind(makeExprStr, _1, _2, "-"));
 
-// Helper function
-PairT makeExprPair(const string& s, int v)
-{
-    return std::make_pair(s, v);
-}
+    SignalT<string> prodExpr =
+        MakeSignal(With(a,b), bind(makeExprStr, _1, _2, "*"));
 
-// The final vector
-D::SignalT<vector<PairT>> expressions = MakeSignal(
-    With(
-        MakeSignal(With(sumExpr, sum),   &makeExprPair),
-        MakeSignal(With(diffExpr, diff), &makeExprPair),
-        MakeSignal(With(prodExpr, prod), &makeExprPair)
-    ),
-    [] (const PairT& sumP, const PairT& diffP, const PairT& prodP) {
-        return vector<PairT>{ sumP, diffP, prodP};
-    });
+    // The expression vector
+    SignalT<ExprVectT> expressions = MakeSignal(
+        With(
+            MakeSignal(With(sumExpr, sum),   &makeExprPair),
+            MakeSignal(With(diffExpr, diff), &makeExprPair),
+            MakeSignal(With(prodExpr, prod), &makeExprPair)
+        ),
+        [] (const ExprPairT& sumP, const ExprPairT& diffP, const ExprPairT& prodP) {
+            return ExprVectT{ sumP, diffP, prodP};
+        });
+```
+``` C++
+Observe(expressions, printExpressions);
 ```
 This is essentially a purely functional approach.
 One issue is that all the intermediate helper signals are exposed, even if we are only interested in `expressions`.
@@ -242,28 +247,19 @@ The next implementation addresses that.
 
 We define a helper function `createExpressionSignal`, which takes the two operand signals as inputs and returns the vector signal:
 ``` C++
-#include <functional>
-
-auto createExpressionSignal(const Signal<D,int>& a,
-                            const Signal<D,int>& b)
-    -> Signal<D,vector<PairT>>
+SignalT<ExprVectT> createExpressionSignal(const SignalT<int>& a, const SignalT<int>& b)
 {
     using std::placeholders::_1;
     using std::placeholders::_2;
 
-    // Inside a function, we can use auto
     auto sumExpr =
-        MakeSignal(With(a,b), std::bind(makeExprStr, _1, _2, "+"));
+        MakeSignal(With(a,b), bind(makeExprStr, _1, _2, "+"));
 
     auto diffExpr =
-        MakeSignal(With(a,b), std::bind(makeExprStr, _1, _2, "-"));
+        MakeSignal(With(a,b), bind(makeExprStr, _1, _2, "-"));
 
     auto prodExpr =
-        MakeSignal(With(a,b), std::bind(makeExprStr, _1, _2, "*"));
-
-    auto makeExprPair = [] (const string& s, int v) {
-        return std::make_pair(s, v);
-    };
+        MakeSignal(With(a,b), bind(makeExprStr, _1, _2, "*"));
 
     return MakeSignal(
         With(
@@ -271,53 +267,50 @@ auto createExpressionSignal(const Signal<D,int>& a,
             MakeSignal(With(diffExpr, a - b), &makeExprPair),
             MakeSignal(With(prodExpr, a * b), &makeExprPair)
         ),
-        [] (const PairT& sumP, const PairT& diffP, const PairT& prodP) {
-            return vector<PairT>{ sumP, diffP, prodP };
+        [] (const ExprPairT& sumP, const ExprPairT& diffP, const ExprPairT& prodP) {
+            return ExprVectT{ sumP, diffP, prodP };
         });
 }
-```
-``` C++
-// Input operands
-D::VarSignalT<int> a = D::MakeVar(1);
-D::VarSignalT<int> b = D::MakeVar(2);
 
-// The final vector
-D::SignalT<vector<PairT>> expressions = createExpressionSignal(a, b);
+// Input operands
+VarSignalT<int> a = MakeVar<D>(1);
+VarSignalT<int> b = MakeVar<D>(2);
+
+// The expression vector
+SignalT<ExprVectT> expressions = createExpressionSignal(a, b);
 ```
-What about memory management?
 Is it a problem that `expressions` depends on signals that are out of scope after we leave the function?
 And if no, does that mean that there are memory leaks?
 Neither is the case. The _actual_ signal - referred to as signal node from here on - is heap allocated.
 `Signal` and `VarSignal` have semantics of a shared pointer to that node.
 Furthermore, dependent signals share ownership of their inputs, so as long as `expressions` is still around `sumP`, `diffP` and `prodP` won't be destroyed either.
 
-The previous example might seem slightly discouraging, especially to those not familiar with functional programming.
-But the functional style does not have to be used for everything, as shown in the next version.
+The previous example might seem unnecessarily complicated, but the declarative style does not have to be used for everything, as shown in the next version.
 
 #### Version 3
 
 Instead of defining intermediate signals, we can just use regular imperative style inside the function that generates `expressions`:
 ``` C++
 // Input operands
-D::VarSignalT<int> a = D::MakeVar(1);
-D::VarSignalT<int> b = D::MakeVar(2);
+VarSignalT<int> a = MakeVar<D>(1);
+VarSignalT<int> b = MakeVar<D>(2);
 
-// The final vector
-D::SignalT<vector<PairT>> expressions = MakeSignal(With(a,b), [] (int a, int b) {
-    vector<PairT> result;
+// The expression vector
+SignalT<ExprVectT> expressions = MakeSignal(With(a,b), [] (int a, int b) {
+    ExprVectT result;
 
     result.push_back(
-        std::make_pair(
+        make_pair(
             makeExprStr(a, b, "+"),
             a + b));
 
     result.push_back(
-        std::make_pair(
+        make_pair(
             makeExprStr(a, b, "-"),
             a - b));
 
     result.push_back(
-        std::make_pair(
+        make_pair(
             makeExprStr(a, b, "*"),
             a * b));
 
@@ -330,15 +323,16 @@ The result is the same, and of the 3 versions, this one is probably the best. In
 
 Before we can address the topic, consider the following example:
 ``` C++
-#include <iostream>
 #include "Observer.h"
 
-D::VarSignalT<int> a = D::MakeVar(1);
-D::VarSignalT<int> b = D::MakeVar(1);
+USING_REACTIVE_DOMAIN(D)
 
-D::Signal<int>     x = a + b;
-D::Signal<int>     y = a + b;
-D::Signal<int>     z = x + y;
+VarSignalT<int> a = MakeVar<D>(1);
+VarSignalT<int> b = MakeVar<D>(1);
+
+SignalT<int>     x = a + b;
+SignalT<int>     y = a + b;
+SignalT<int>     z = x + y;
 ```
 ``` C++
 Observe(z, [] (int newValue) {
@@ -357,7 +351,6 @@ Does this also mean that internally `z` is only updated once?
 Not necessarily, but most engines are also _update-minimal_, which extends the previous guarantee to all reactive values,
 i.e. no reactive value is going to be updated more than once during a turn.
 
-Returning to the topic of this tutorial, what if we want to change both operands at once?
 For
 ``` C++
 a <<= 2; // output: z changed to 6
