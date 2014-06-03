@@ -62,6 +62,10 @@ namespace react
         Events(const Events&);
         Events(Events&&);
 
+        // Assignemnt
+        Events& operator=(const Events&);
+        Events& operator=(Events&& other);
+
         // Tests if two Events instances are equal
         bool Equals(const Events& other) const;
 
@@ -170,6 +174,10 @@ namespace react
         EventSource(const EventSource&);
         EventSource(EventSource&&);
 
+        // Assignemnt
+        EventSource& operator=(const EventSource&);
+        EventSource& operator=(EventSource&& other);
+
         // Emits an event
         void Emit(const E& e) const;
         void Emit(E&& e) const;
@@ -256,6 +264,10 @@ namespace react
         TempEvents();
         TempEvents(const TempEvents&);
         TempEvents(TempEvents&&);
+
+        // Assignemnt
+        TempEvents& operator=(const TempEvents&);
+        TempEvents& operator=(TempEvents&& other);
     };
 }
 ```
