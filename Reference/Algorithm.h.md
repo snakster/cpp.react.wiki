@@ -159,7 +159,7 @@ template
     typename D,
     typename S
 >
-Events<D,EventToken> OnChangedTo(const Signal<D,S>& target);
+Events<D,Token> OnChangedTo(const Signal<D,S>& target);
 ```
 
 ###### Semantics
@@ -174,7 +174,7 @@ template
     typename V,
     typename S = decay<V>::type
 >
-Events<D,EventToken> OnChangedTo(const Signal<D,S>& target, V&& value);
+Events<D,Token> OnChangedTo(const Signal<D,S>& target, V&& value);
 ```
 
 ###### Parameters
