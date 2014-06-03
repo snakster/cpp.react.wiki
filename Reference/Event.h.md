@@ -68,9 +68,6 @@ namespace react
         // Tests if this instance is linked to a node
         bool IsValid() const;
 
-        // Equivalent to react::Forward(*this)
-        Events<D,E> Forward() const;
-
         // Equivalent to react::Merge(*this, args ...)
         TempEvents<D,E,/*unspecified*/>
             Merge(const Events<D,TValues>& ... args) const;
