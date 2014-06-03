@@ -7,7 +7,7 @@
 * [Details](#details)
   - [Graph model](#graph-model)
   - [Temporary signals](#temporary-signals)
-  - [Update propagation](#update-propagation)
+  - [Internals](#internals)
 
 # Motivation
 These days, many programs are interactive. As such, they have to react to dynamic inputs and update the program state accordingly.
@@ -505,7 +505,7 @@ auto x = std::move(t) * c;
 ```
 Note that without the `std::move`, there would be no merging, as `t` may be a `TempSignal` but can't be bound to an r-value reference.
 
-## Update propagation internals
+## Internals
 
 Internally, each `SignalT<S>` stores a value of type `S`.
 When a signal is updated, the following actions take place:
