@@ -226,7 +226,7 @@ D::DoTransaction([] {
 
 ## Modifying inputs in-place
 
-`VarSignals` require imperative input. So far, we've used `.Set` (or the `<<=` equivalent notation) to do that, but there might be situations where we want to modify it's current value rather than replacing it:
+`VarSignals` require imperative input. So far, we've used `.Set` (or the `<<=` equivalent notation) to do that, but there might be situations where we want to modify the current signal value rather than replacing it:
 ``` C++
 using std::string;
 using std::vector;
