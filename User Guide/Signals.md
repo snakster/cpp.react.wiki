@@ -3,6 +3,7 @@
   - [Hello World](#hello-world)
   - [Reacting to value changes](#reacting-to-value-changes)
   - [Changing multiple inputs](#changing-multiple-inputs)
+  - [Modifying inputs in-place](#modifying-inputs-in-place)
   - [Creating complex signals](#creating-complex-signals)
 * [Details](#details)
   - [Graph model](#graph-model)
@@ -223,7 +224,7 @@ D::DoTransaction([] {
 }); // still 3, no change and no turn
 ```
 
-## Modifying signal values in-place
+## Modifying inputs in-place
 
 `VarSignals` require imperative input. So far, we've used `.Set` (or the `<<=` equivalent notation) to do that, but there might be situations where we want to modify it's current value rather than replacing it:
 ``` C++
