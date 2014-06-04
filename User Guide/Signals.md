@@ -125,7 +125,7 @@ USING_REACTIVE_DOMAIN(D)
 
 VarSignalT<int> x    = MakeVar<D>(1);
 SignalT<int>    xAbs = MakeSignal(x, [] (int x) { return std::abs(x); };
-// Note: There exist several overloads for std::abs().
+// There exist several overloads for std::abs().
 // Otherwise, using std::abs directly would have worked, too.
 ```
 We want to print out the current value of `xAbs` after every change.
@@ -222,6 +222,41 @@ D::DoTransaction([] {
     a <<= 3; 
 }); // still 3, no change and no turn
 ```
+
+## Modifying signal values in-place
+
+`VarSignals` require imperative input. So far, we've used `.Set` (or the `<<=` equivalent notation) to do that, but there might be situations where we want to modify it's current value rather than replacing it:
+``` C++
+using std::string;
+using std::vector;
+
+USING_REACTIVE_DOMAIN(D)
+
+VarSignalT<vector<string>> data = MakeVar<D>(vector<string>{ });
+```
+``` C++
+auto v = data.Value(); // Copy
+v.push_back("hello");  // Change
+data <<= std::move(v); // Replace (using move to avoid extra copy)
+```
+Using this method, the new and old values will be compared internally, so in summary thats one copy, one comparison and two moves (one for the input, one after the comparison to apply the new value).
+
+The following method allows us to eliminate these intermediate steps by modifying the current value in-place:
+``` C++
+data.Modify([] (vector<string>& data) {
+    data.push_back("Hello");
+});
+
+data.Modify([] (vector<string>& data) {
+    data.push_back("World");
+});
+
+for (const auto& s : data.Value())
+    cout << s << endl;
+// output: Hello World
+```
+The drawback is that since we can not compare the old and new values, we loose the ability to detect whether the data was actually changed.
+We always have to assume that it did and re-calculate dependent signals.
 
 ## Creating complex signals
 Signals can be combined to create more complex expressions, as shown in the next example.
