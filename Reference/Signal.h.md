@@ -261,7 +261,7 @@ VarSignal<D,S> MakeVar(V&& init);
 Creates a new variable signal node and links it to the returned `VarSignal` instance.
 
 ###### Graph
-<img src="images/flow_makevar.png" alt="Drawing" width="90%"/>
+<img src="images/flow_makevar.png" alt="Drawing" width="250px"/>
 
 #### MakeSignal
 ###### Syntax
