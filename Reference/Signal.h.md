@@ -299,7 +299,7 @@ Signal<D,T> Flatten(const Signal<D,Signal<D,T>>& other);
 TODO
 
 ###### Graph
-<img src="images/flow_flatten.png" alt="Drawing" width="90%"/>
+<img src="images/flow_flatten.png" alt="Drawing" width="400px"/>
 
 # Operators
 
