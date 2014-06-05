@@ -282,7 +282,7 @@ Creates a new signal node with value `v = func(args.Value(), ...)`.
 This value is set on construction and updated when any `args` have changed.
 
 ###### Graph
-<img src="images/flow_makesignal.png" alt="Drawing" width="90%"/>
+<img src="images/flow_makesignal.png" alt="Drawing" width="150px"/>
 
 #### Flatten
 ###### Syntax
