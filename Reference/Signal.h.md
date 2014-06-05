@@ -258,7 +258,7 @@ VarSignal<D,S> MakeVar(V&& init);
 ```
 
 ###### Semantics
-Creates a new variable signal node and links it to the returned `VarSignal` instance.
+Creates a new input signal node and links it to the returned `VarSignal` instance.
 
 ###### Graph
 <img src="images/flow_makevar.png" alt="Drawing" width="250px"/>
@@ -282,7 +282,7 @@ Creates a new signal node with value `v = func(args.Value(), ...)`.
 This value is set on construction and updated when any `args` have changed.
 
 ###### Graph
-<img src="images/flow_makesignal.png" alt="Drawing" width="150px"/>
+<img src="images/flow_makesignal.png" alt="Drawing" width="250px"/>
 
 #### Flatten
 ###### Syntax
@@ -299,7 +299,7 @@ Signal<D,T> Flatten(const Signal<D,Signal<D,T>>& other);
 TODO
 
 ###### Graph
-<img src="images/flow_flatten.png" alt="Drawing" width="400px"/>
+<img src="images/flow_flatten.png" alt="Drawing" width="250px"/>
 
 # Operators
 
