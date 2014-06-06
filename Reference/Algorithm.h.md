@@ -119,8 +119,11 @@ template
     typename S,
     typename E
 >
-Signal<D,S> Snapshotconst Events<D,E>& trigger, const Signal<D,S>& target);
+Signal<D,S> Snapshot(const Events<D,E>& trigger, const Signal<D,S>& target);
 ```
+
+###### Graph
+<img src="images/flow_snapshot.png" alt="Drawing" width="500px"/>
 
 ###### Semantics
 Creates a signal with value `v = target.Value()`.
@@ -140,6 +143,9 @@ Events<D,S> Monitor(const Signal<D,S>& target);
 ###### Semantics
 When `target` changes, emit the new value `e = target.Value()`.
 
+###### Graph
+<img src="images/flow_snapshot.png" alt="Drawing" width="500px"/>
+
 ## Pulse
 ###### Syntax
 ``` C++
@@ -155,6 +161,9 @@ Events<D,S> Pulse(const Events<D,E>& trigger, const Signal<D,S>& target);
 ###### Semantics
 Creates an event stream that emits `target.Value()` when receiving an event from `trigger`
 The values of the received events are irrelevant.
+
+###### Graph
+<img src="images/flow_pulse.png" alt="Drawing" width="500px"/>
 
 ## OnChanged
 ###### Syntax
