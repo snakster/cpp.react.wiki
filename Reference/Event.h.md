@@ -134,7 +134,7 @@ bool IsValid() const;
 ###### Semantics
 Returns true, if `this` is linked to an event node.
 
-#### Forward, Merge, Filter, Transform, Tokenize
+#### Merge, Filter, Transform, Tokenize
 ###### Syntax
 ``` C++
 template <typename ... TValues>
