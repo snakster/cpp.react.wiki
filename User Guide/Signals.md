@@ -32,7 +32,7 @@ SignalT<int> c = ...;
 SignalT<int> x = (a + b) * c;
 ```
 <br />
-<img src="images/reactives1.png" alt="Drawing" width="500px" />
+<img src="images/signals1.png" alt="Drawing" width="500px" />
 
 The graph data structures are not directly exposed by the API; instead, instances of class `Signal` (and its subtypes) act as lightweight proxies to nodes.
 Such a proxy is essentially a shared pointer to a heap-allocated node, with additional interface methods depending on the concrete type.
@@ -42,7 +42,7 @@ If a new node is created, it takes shared ownership of its dependencies, because
 
 The resulting reference graph is similar to the dataflow graph, but with reverse edges (and as such, a DAG as well).
 This figure shows this for the previous example: <br />
-<img src="images/reactives2.png" alt="Drawing" width="500px" />
+<img src="images/signals2.png" alt="Drawing" width="500px" />
 
 The number inside each node denotes its reference count. On the left are the proxy instances exposed to the API.
 Assuming the handles for `a`, `b` and `c` would go out of scope but `x` remains, the reference count of all nodes is still 1, until `x` disappears as well.
