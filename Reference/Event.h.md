@@ -337,6 +337,9 @@ Creates a new event source node and links it to the returned `EventSource` insta
 For (1), the event value type `E` has to be specified explicitly.
 If it's omitted, (2) will create a token source.
 
+###### Graph
+<img src="images/flow_makesource.png" alt="Drawing" width="500px"/>
+
 ## Merge
 ###### Syntax
 ``` C++
@@ -352,6 +355,9 @@ TempEvents<D,E,/*unspecified*/>
 
 ###### Semantics
 Emit all events in `arg1, ... args`.
+
+###### Graph
+<img src="images/flow_merge.png" alt="Drawing" width="500px"/>
 
 ## Filter
 ###### Syntax
@@ -403,6 +409,13 @@ The signature of `func` should be equivalent to:
 
 * (1,2) `bool func(const E&)`
 * ( 3 ) `bool func(const E&, const TDepValues& ...)`
+
+###### Graph
+(1) <br/>
+<img src="images/flow_filter.png" alt="Drawing" width="500px"/>
+
+(3) <br/>
+<img src="images/flow_filter2.png" alt="Drawing" width="500px"/>
 
 ## Transform
 ###### Syntax
@@ -458,6 +471,13 @@ The signature of `func` should be equivalent to:
 * (1,2) `T func(const E&)`
 * ( 3 ) `T func(const E&, const TDepValues& ...)`
 
+###### Graph
+(1) <br/>
+<img src="images/flow_transform.png" alt="Drawing" width="500px"/>
+
+(3) <br/>
+<img src="images/flow_transform2.png" alt="Drawing" width="500px"/>
+
 ## Flatten
 ###### Syntax
 ``` C++
@@ -471,6 +491,10 @@ Events<D,T> Flatten(const Signal<D,Events<D,T>>& other);
 
 ###### Semantics
 TODO
+
+###### Graph
+<img src="images/flow_eventflatten.png" alt="Drawing" width="500px"/>
+
 
 # Operators
 
