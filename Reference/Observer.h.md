@@ -127,6 +127,16 @@ The signature of `func` should be equivalent to:
 * (2) `void func(const E&)`
 * (3) `void func(const E&, const TDepValues& ...)`
 
+###### Graph
+(1) <br/>
+<img src="images/flow_observe2.png" alt="Drawing" width="500px"/>
+
+(2) <br/>
+<img src="images/flow_observe.png" alt="Drawing" width="500px"/>
+
+(3) <br/>
+<img src="images/flow_observe3.png" alt="Drawing" width="500px"/>
+
 ## DetachAllObservers
 ###### Syntax
 ``` C++
