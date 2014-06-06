@@ -144,7 +144,7 @@ Events<D,S> Monitor(const Signal<D,S>& target);
 When `target` changes, emit the new value `e = target.Value()`.
 
 ###### Graph
-<img src="images/flow_snapshot.png" alt="Drawing" width="500px"/>
+<img src="images/flow_monitor.png" alt="Drawing" width="500px"/>
 
 ## Pulse
 ###### Syntax
