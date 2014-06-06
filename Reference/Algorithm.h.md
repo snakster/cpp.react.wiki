@@ -43,7 +43,7 @@ namespace react
 }
 ```
 ## Iterate
-###### Syntax
+##### Syntax
 ``` C++
 // (1)
 template
@@ -69,7 +69,7 @@ template
 Signal<D,S> Iterate(const Events<D,E>& events, V&& init,
                     const SignalPack<D,TDepValues...>& depPack, F&& func); 
 ```
-###### Semantics
+##### Semantics
 (1) Creates a signal with an initial value `v = init`.
 
 - If the return type of `func` is `S`: For every received event `e` in `events`, `v` is updated to `v = func(e,v)`.
@@ -89,7 +89,7 @@ The signature of `func` should be equivalent to:
 * (2a) `S func(const E&, const S&, const TDepValues& ...)`
 * (2b) `void func(const E&, S&, const TDepValues& ...)`
 
-###### Graph
+##### Graph
 (1a) <br/>
 <img src="images/flow_iterate.png" alt="Drawing" width="500px"/>
 
