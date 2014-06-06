@@ -78,9 +78,7 @@ Signal<D,S> Iterate(const Events<D,E>& events, V&& init,
 This variant can be used if copying and comparing `S` is prohibitively expensive.
 Because the old and new values cannot be compared, updates will always trigger a change.
 
-(2) Similar to (1), but the synchronized values of signals in `depPack` are passed to `func` as additional arguments.
-  
-**NOTE:** Changes of signals in `depPack` do _not_ trigger an update - only received events do.
+(2) Similar to (1), but the synchronized values of signals in `depPack` are passed to `func` as additional arguments. Changes of signals in `depPack` do _not_ trigger an update - only received events do.
 
 The signature of `func` should be equivalent to:
 
@@ -88,6 +86,13 @@ The signature of `func` should be equivalent to:
 * (1b) `void func(const E&, S&)`
 * (2a) `S func(const E&, const S&, const TDepValues& ...)`
 * (2b) `void func(const E&, S&, const TDepValues& ...)`
+
+###### Graph
+(1a) <br/>
+<img src="images/flow_iterate.png" alt="Drawing" width="500px"/>
+
+(2a) <br/>
+<img src="images/flow_iterate2.png" alt="Drawing" width="500px"/>
 
 ## Hold
 ###### Syntax
@@ -114,8 +119,11 @@ template
     typename S,
     typename E
 >
-Signal<D,S> Snapshotconst Events<D,E>& trigger, const Signal<D,S>& target);
+Signal<D,S> Snapshot(const Events<D,E>& trigger, const Signal<D,S>& target);
 ```
+
+###### Graph
+<img src="images/flow_snapshot.png" alt="Drawing" width="500px"/>
 
 ###### Semantics
 Creates a signal with value `v = target.Value()`.
@@ -135,6 +143,9 @@ Events<D,S> Monitor(const Signal<D,S>& target);
 ###### Semantics
 When `target` changes, emit the new value `e = target.Value()`.
 
+###### Graph
+<img src="images/flow_snapshot.png" alt="Drawing" width="500px"/>
+
 ## Pulse
 ###### Syntax
 ``` C++
@@ -151,8 +162,11 @@ Events<D,S> Pulse(const Events<D,E>& trigger, const Signal<D,S>& target);
 Creates an event stream that emits `target.Value()` when receiving an event from `trigger`
 The values of the received events are irrelevant.
 
+###### Graph
+<img src="images/flow_pulse.png" alt="Drawing" width="500px"/>
+
 ## OnChanged
-###### Syntax:
+###### Syntax
 ``` C++
 template
 <
