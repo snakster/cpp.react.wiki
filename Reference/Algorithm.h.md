@@ -89,6 +89,13 @@ The signature of `func` should be equivalent to:
 * (2a) `S func(const E&, const S&, const TDepValues& ...)`
 * (2b) `void func(const E&, S&, const TDepValues& ...)`
 
+###### Graph
+(1a) <br/>
+<img src="images/flow_iterate.png" alt="Drawing" width="500px"/>
+
+(2a) <br/>
+<img src="images/flow_iterate2.png" alt="Drawing" width="500px"/>
+
 ## Hold
 ###### Syntax
 ``` C++
