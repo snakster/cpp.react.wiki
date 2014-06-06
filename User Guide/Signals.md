@@ -45,7 +45,7 @@ This figure shows this for the previous example: <br />
 <img src="images/signals2.png" alt="Drawing" width="500px" />
 
 The number inside each node denotes its reference count. On the left are the proxy instances exposed to the API.
-Assuming the handles for `a`, `b` and `c` would go out of scope but `x` remains, the reference count of all nodes is still 1, until `x` disappears as well.
+Assuming the proxies for `a`, `b` and `c` would go out of scope, but `x` remains, the reference count of all nodes is still 1, until `x` disappears as well.
 Once that happens, the graph is deconstructed from the bottom up.
 
 Internally, each `SignalT<S>` stores a value of type `S`.
