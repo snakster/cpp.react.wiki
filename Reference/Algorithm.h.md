@@ -78,9 +78,7 @@ Signal<D,S> Iterate(const Events<D,E>& events, V&& init,
 This variant can be used if copying and comparing `S` is prohibitively expensive.
 Because the old and new values cannot be compared, updates will always trigger a change.
 
-(2) Similar to (1), but the synchronized values of signals in `depPack` are passed to `func` as additional arguments.
-  
-**NOTE:** Changes of signals in `depPack` do _not_ trigger an update - only received events do.
+(2) Similar to (1), but the synchronized values of signals in `depPack` are passed to `func` as additional arguments. Changes of signals in `depPack` do _not_ trigger an update - only received events do.
 
 The signature of `func` should be equivalent to:
 
