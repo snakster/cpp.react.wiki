@@ -18,12 +18,56 @@ Contains the signal template classes and functions.
 
 ## Signal
 
-###### Description
-An instances of this class acts as a proxy to a signal node.
-It takes shared ownership of the node, so while it exists, the node will not be destroyed.
-Copy, move and assignment semantics are similar to `std::shared_ptr`.
+##### Description
+A signal is a reactive variable that can propagate its changes to dependents and react to changes of its dependencies.
+Dataflow between signals is modeled as a directed acyclic graph, where each signal is a node and edges denote a dependency relation.
+If an edge exists from `v1` to `v2` that means `v1` will propagate its changes to `v2`.
+In other words, after a node changed, all its sucessors will be updated.
 
-###### Synopsis
+The following example shows the dataflow graph for a given code snippet:
+``` C++
+SignalT<int> a = ...;
+SignalT<int> b = ...;
+SignalT<int> c = ...;
+SignalT<int> x = (a + b) * c;
+```
+<br />
+<img src="images/signals1.png" alt="Drawing" width="500px" />
+
+The graph data structures are not directly exposed by the API; instead, instances of class `Signal` (and its subtypes) act as lightweight proxies to nodes.
+Such a proxy is essentially a shared pointer to a heap-allocated node, with additional interface methods depending on the concrete type.
+Copy, move and assignment semantics are similar to `std::shared_ptr`.
+One observation made from the previous example is that not all nodes in the graph are named signals; the temporary sub-expression `a + b` results in a node as well.
+If a new node is created, it takes shared ownership of its dependencies, because it needs them to calculate its own value. This prevents the `a + b` node from disappearing.
+
+The resulting reference graph is similar to the dataflow graph, but with reverse edges (and as such, a DAG as well): <br />
+<img src="images/signals2.png" alt="Drawing" width="500px" />
+
+The number inside each node denotes its reference count. On the left are the proxy instances exposed by the API.
+Assuming the handles for `a`, `b` and `c` would go out of scope but `x` remains, the reference count of all nodes is still 1, until `x` disappears as well.
+Once that happens, the graph is deconstructed from the bottom up.
+
+`Signal` erases the exact type of signal node it points to. It's only parametrized with the domain and the type of stored values.
+It provides read-only access to the current signal value, which is part of the minimal interface all signal nodes have in common.
+
+The updating procedure of a signal node generally looks like this, though details depend on the internal node type:
+``` C++
+void Update()
+{
+    S newValue = evaluate(predecessors.Value() ...);
+
+    if (currentValue != newValue)
+    {
+        currentValue = std::move(newValue);
+        D::PropagationEngine::OnChange(*this);
+    }
+}
+```
+The propagation engine is responsible for calling `Update` on successors.
+It may not do so immediately, but order updates so that other predecessors that require updating in the same turn come first.
+This allows to eliminate repeated re-calculations. It also ensures that all values of `predecessors.Value()` are consistently from the current turn.
+
+##### Synopsis
 ``` C++
 namespace react
 {
