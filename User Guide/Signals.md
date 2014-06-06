@@ -18,7 +18,7 @@ Contains the signal template classes and functions.
 
 ## Signal
 
-###### Description
+##### Description
 A signal is a reactive variable that can propagate its changes to dependents and react to changes of its dependencies.
 Dataflow between signals is modeled as a directed acyclic graph, where each signal is a node and edges denote a dependency relation.
 If an edge exists from `v1` to `v2` that means `v1` will propagate its changes to `v2`.
@@ -66,7 +66,7 @@ The propagation policy is responsible for calling `Update` on successors.
 It may not do so immediately, but order updates so that other predecessors that require updating in the same turn come first.
 This allows to eliminate repeated re-calculations. It also ensures that all values of `predecessors.Value()` are consistently from the current turn.
 
-###### Synopsis
+##### Synopsis
 ``` C++
 namespace react
 {
