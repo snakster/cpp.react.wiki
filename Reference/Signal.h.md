@@ -253,8 +253,6 @@ void Modify(const F& func);
 TODO
 
 ## TempSignal
-
-###### Description
 This class exposes additional type information of the linked node, which enables r-value based node merging at compile time.
 `TempSignal` is usually not used as an l-value type, but instead implicitly converted to `Signal`.
 
