@@ -6,9 +6,7 @@
   - [Modifying inputs in-place](#modifying-inputs-in-place)
   - [Creating complex signals](#creating-complex-signals)
 * [Details](#details)
-  - [Graph model](#graph-model)
   - [Temporary signals](#temporary-signals)
-  - [Internals](#internals)
 
 # Motivation
 These days, many programs are interactive. As such, they have to react to dynamic inputs and update the program state accordingly.
