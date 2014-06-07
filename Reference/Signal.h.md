@@ -169,7 +169,6 @@ Returns a const reference to the current signal value.
 #### Flatten
 ###### Syntax
 ``` C++
-template <class = std::enable_if<IsReactive<S>::value>::type>
 S Flatten() const;
 ```
 
