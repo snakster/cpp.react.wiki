@@ -415,38 +415,6 @@ The result is the same, and of the 3 versions, this one seems to be the most fea
 
 # Details
 
-## Graph model
-
-The interdependencies between signals can be modeled as a directed acyclic graph, where each signal is a node and edges denote a dependency relation.
-Viewing the reactive system as a graph is key to understanding two aspects: dataflow and memory management.
-
-Consider the following example and the respective graph representations:
-``` C++
-VarSignalT<int> a = MakeVar(...);
-VarSignalT<int> b = MakeVar(...);
-VarSignalT<int> c = MakeVar(...);
-SignalT<int>    x = (a + b) * c;
-```
-
-| Dataflow graph | Reference graph |
-|----------------|-----------------|
-| <img src="images/reactives1.png" alt="Drawing" width="250px" /> | <img src="images/reactives2.png" alt="Drawing" width="350px" /> |
-
-In the dataflow graph, each node is a signal. If an edge exists from `v1` to `v2` that means `v1` will propagate its changes to `v2`.
-In other words, after a node changed, all its sucessors will be updated.
-From a dataflow perspectve, `VarSignals` are sources.
-One observation taken from this example is that not all nodes in the graph are named signals; the temporary sub-expression `a + b` results in a node as well.
-
-While the dataflow graph abstracts from certain details, the second graph shows a more complete picture of the implementation.
-Each circle represents the actual signal node that is created internally. The number inside the node denotes its reference count.
-The boxes on the left are the `Signal` and `VarSignal` proxies exposed to the API.
-They are lightweight objects that hold no data other than a shared pointers to the heap allocated signal nodes.
-As such, they have similar semantics to a `std::shared_ptr`, i.e. after the statement `VarSignalT aCopy = a`, the reference count of the node is incremented and both `a` and `aCopy` would point to the same node.
-If a new node is created, it takes shared ownership of its dependencies, because it needs them to calculate its own value.
-
-Assuming the handles for `a`, `b` and `c` would go out of scope but `x` remains, that would still keep the reference count of all nodes at 1, until `x` disappears as well.
-Once that happens, the graph is deconstructed from the bottom up.
-
 ### Cycles
 
 It's generally not possible to construct cyclic graphs. In the following example
@@ -540,23 +508,3 @@ auto t = a + b;
 auto x = std::move(t) * c;
 ```
 Note that without the `std::move`, there would be no merging, as `t` may be a `TempSignal` but can't be bound to an r-value reference.
-
-## Internals
-
-Internally, each `SignalT<S>` stores a value of type `S`.
-When a signal is updated, the following actions take place:
-``` C++
-void Update()
-{
-    S newValue = evaluate(predecessors.Value() ...);
-
-    if (currentValue != newValue)
-    {
-        currentValue = std::move(newValue);
-        D::PropagationPolicy::OnChange(*this);
-    }
-}
-```
-The propagation engine is responsible for calling `Update` on successors.
-It may not do so immediately, but order updates so that other predecessors that require updating in the same turn come first.
-This allows to eliminate repeated re-calculations. It also ensures that all values of `predecessors.Value()` are consistently from the current turn.
