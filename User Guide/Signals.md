@@ -1,276 +1,483 @@
-### Header
-`#include "react/Signal.h"`
+* [Motivation](#motivation)
+* [Basics](#basics)
+  - [Hello World](#hello-world)
+  - [Reacting to value changes](#reacting-to-value-changes)
+  - [Changing multiple inputs](#changing-multiple-inputs)
+  - [Modifying inputs in-place](#modifying-inputs-in-place)
+  - [Creating complex signals](#creating-complex-signals)
+* [Details](#details)
+  - [Temporary signals](#temporary-signals)
 
-### Summary
-Contains the signal template classes and functions.
+# Motivation
+These days, many programs are interactive. As such, they have to react to dynamic inputs and update the program state accordingly.
+Due to data inter-dependencies, the effects of such changes may ripple through the program as cascading updates.
 
-* [Classes](#classes)
-  - [Signal](#signal)
-  - [VarSignal](#varsignal)
-  - [TempSignal](#tempsignal)
-* [Functions](#functions)
-  - [MakeVar](#makevar)
-  - [MakeSignal](#makesignal)
-  - [Flatten](#flatten)
-* [Operators](#operators)
+Implementing this propagation manually is tedious and error-prone.
+If callback mechanisms are required, things get even worse due to the mix of an inverted control flow and the explicit use of side effects.
 
-# Classes
+Signals provide an abstraction in the form of reactive values that automatically update themselves when their dependencies have changed.
+Each signal is defined as a function that takes its input values as arguments.
+An underlying runtime engine automatically takes care of the propagation.
+Since the engine has the "whole picture", it can schedule updates more efficiently, so that:
 
-## Signal
+* No value is updated unnecessarily;
+* intermediate results are cached to avoid redundant calculations;
+* no glitches will occur (i.e. inconsistent sets of input values).
 
-A signal is a reactive variable that can propagate its changes to dependents and react to changes of its dependencies.
-Dataflow between signals is modeled as a directed acyclic graph, where each signal is a node and edges denote a dependency relation.
-If an edge exists from `v1` to `v2` that means `v1` will propagate its changes to `v2`.
-In other words, after a node changed, all its sucessors will be updated.
+It can even implicitly parallelize the updates, while automatically taking care of thread-safety and effective utilization of available parallel hardware.
 
-The following example shows the dataflow graph for a given code snippet:
+# Basics
+We assume the following set up for each of the following examples:
 ``` C++
-SignalT<int> a = ...;
-SignalT<int> b = ...;
-SignalT<int> c = ...;
-SignalT<int> x = (a + b) * c;
+#include "react/Domain.h"
+#include "react/Signal.h"
+
+#include <iostream>
+// ... include any additional required std headers
+
+using std::cout;
+using std::endl;
+
+using namespace react;
+
+REACTIVE_DOMAIN(D)
 ```
-<br />
-<img src="images/signals1.png" alt="Drawing" width="500px" />
 
-The graph data structures are not directly exposed by the API; instead, instances of class `Signal` (and its subtypes) act as lightweight proxies to nodes.
-Such a proxy is essentially a shared pointer to a heap-allocated node, with additional interface methods depending on the concrete type.
-Copy, move and assignment semantics are similar to `std::shared_ptr`.
-One observation made from the previous example is that not all nodes in the graph are named signals; the temporary sub-expression `a + b` results in a node as well.
-If a new node is created, it takes shared ownership of its dependencies, because it needs them to calculate its own value. This prevents the `a + b` node from disappearing.
+`Signal.h` defines the signal functionality and `Domain.h` allows to define a new reactive domain.
+Purpose of the latter is explained later; for now, it suffices to know that each reactive type (and that includes signals) is tagged with a domain.
+The last line defines a reactive domain named `D`.
+You are free to pick a different name and define multiple domains, but reactives of different domains can not be combined.
 
-The resulting reference graph is similar to the dataflow graph, but with reverse edges (and as such, a DAG as well): <br />
-<img src="images/signals2.png" alt="Drawing" width="500px" />
+## Hello World
 
-The number inside each node denotes its reference count. On the left are the proxy instances exposed by the API.
-Assuming the handles for `a`, `b` and `c` would go out of scope but `x` remains, the reference count of all nodes is still 1, until `x` disappears as well.
-Once that happens, the graph is deconstructed from the bottom up.
-
-`Signal` erases the exact type of signal node it points to. It's only parametrized with the domain and the type of stored values.
-It provides read-only access to the current signal value, which is part of the minimal interface all signal nodes have in common.
-
-In general, the update procedure of a signal node is implemented like this:
+We start by creating a `VarSignal` that holds the string "Hello World":
 ``` C++
-void Update()
-{
-    S newValue = /* calc new value */
+using std::string;
 
-    if (currentValue != newValue)
-    {
-        currentValue = std::move(newValue);
-        D::PropagationEngine::OnChange(*this);
-    }
+D::VarSignalT<string> myString = MakeVar<D>(string( "Hello world" ));
+```
+`D::VarSignalT<S>` is an alias for `VarSignal<D,S>`. Putting the domain name in front is arguably easier to read.
+To omit the domain name from type declarations, the macro `USING_REACTIVE_DOMAIN(name)` can be used to define aliases for all reactive types of the given domain.
+
+A `VarSignal` is similar to a regular variable.
+Its inner value can be read imperatively with `myString.Value()` and changed with `myString.Set(x)`.
+An alternative method for changing the value of a `VarSignal` is the overloaded `<<=` operator, i.e. `myString <<= x`.
+This should not be mixed up with the assignment operator, which is reserved to assign the signal itself, not the inner value.
+
+So far that's not very reactive, so let's make it more interesting.
+We define a `VarSignal` for each word and create a signal that concatenates them:
+``` C++
+string concatFunc(string first, string second) {
+    return first + string(" ") + second;
+};
+```
+``` C++
+USING_REACTIVE_DOMAIN(D)
+
+// The two words
+VarSignalT<string> firstWord  = MakeVar<D>(string( "Change" ));
+VarSignalT<string> secondWord = MakeVar<D>(string( "me!" ));
+
+// A signal that concatenates both words
+SignalT<string> bothWords = MakeSignal(With(firstWord,secondWord), concatFunc);
+```
+``` C++
+cout << bothWords.Value() << endl; // output: "Change me!"
+firstWord  <<= string( "Hello" );
+secondWord <<= string( "World" );
+cout << bothWords.Value() << endl; // output: "Hello World"
+```
+
+Would this work, too?
+``` C++
+bothWords <<= "Hello World?"; // No it wouldn't. Only VarSignals use imperative input.
+```
+Unlike `VarSignal`, the value of a `Signal` cannot be modified directly.
+Instead, it is the return value of a function.
+With `MakeSignal`, we have connected the values of the signals in the `With(...)` expression to the function arguments of `concatFunc`.
+The value type of the created signal matches the return type of the function.
+The value of `bothWords` is automatically set by calling `concatFunc(firstWord.Value(), secondWord.Value())`.
+This happens to set the initial value. and when `firstWord` or `secondWord` have been changed.
+
+The `With` utility function creates a `SignalPack` from a variable number of given signals.
+A single signal can be used directly as the first argument, but multiple signals are usually wrapped in `SignalPack` instead of passing them directly.
+
+`MakeSignal` accepts any type of function, including lambdas:
+``` C++
+MakeSignal(With(firstWord,secondWord), [] (string first, string second) {
+    return first + string(" ") + second;
+});
+```
+
+The code can be made even more concise, because the body of `concatFunc` consists of operators only:
+``` C++
+SignalT<string> bothWords = firstWord + string( " " ) + secondWord;
+```
+The definition of `bothWords` now essentially is the body of the function used to calculate it.
+Most unary and binary operators (see Reference for details) are overloaded to automatically lift expressions with a signal operand to create new signals.
+
+## Reacting to value changes
+
+Here's a signal that computes the absolute value of an integer:
+``` C++
+USING_REACTIVE_DOMAIN(D)
+
+VarSignalT<int> x    = MakeVar<D>(1);
+SignalT<int>    xAbs = MakeSignal(x, [] (int x) { return std::abs(x); };
+// There exist several overloads for std::abs().
+// Otherwise, using std::abs directly would have worked, too.
+```
+We want to print out the current value of `xAbs` after every change.
+`xAbs.Value()` allows to get the current value at any time, but constantly polling that is not feasible.
+Technically, we could add the output during the computation itself:
+``` C++
+SignalT<int> xAbs = MakeSignal(x, [] (int x) {
+    auto result = std::abs(x);
+    // Note: Don't actually do this, it's wrong.
+    cout << "xAbs changed to " << result << endl;
+    return result;
+});
+```
+This is problematic, because now the function to compute `xAbs` is no longer a pure function.
+In general, a function used to calculate a signal value should do only that; it should not cause side effects or depend on values other than its arguments.
+This makes it easier to reason about the program behavior, and more importantly, you can allow the internal propagation engine to parallelize updates without having to worry about data races.
+
+Instead of printing the value in the function that computes it, we create an observer of `xAbs`:
+``` C++
+#include "Observer.h"
+
+Observe(xAbs, [] (int newValue) {
+    cout << "xAbs changed to " << newValue << endl;
+});
+```
+The passed callback function is called when the value of the observed signal changes.
+Observers are meant to cause side effects. They don't return any value, so it's in fact all they can do.
+
+By default, the lifetime of an observer is attached to its observed subject (that's `sum` in this case).
+It's also possible to detach observers manually, but this topic is covered in the Observers guide.
+
+Here's an output sample:
+``` C++
+            // initially x is 1
+x <<=  2;   // output: xAbs changed to 2
+x <<= -3;   // output: xAbs changed to 3
+x <<=  3;   // no output, xAbs is still 3
+```
+
+## Changing multiple inputs
+
+Consider the following example:
+``` C++
+#include "Observer.h"
+
+USING_REACTIVE_DOMAIN(D)
+
+VarSignalT<int> a = MakeVar<D>(1);
+VarSignalT<int> b = MakeVar<D>(1);
+
+SignalT<int>     x = a + b;
+SignalT<int>     y = a + b;
+SignalT<int>     z = x + y;
+```
+``` C++
+Observe(z, [] (int newValue) {
+    std::cout << "z changed to " << newValue << std::endl;
+});
+
+a <<= 2;
+```
+How many outputs does this generate?
+After `a` is changed, the change is propagated to `x` and `y`. `z` depends on both of them, so it could be updated twice.
+But there will be just one output: z changed to 6. All propagation engines are guaranteed to be _output-minimal_.
+This means that for a single propagation turn, no observer is going be called more than once.
+The input to `a` executes a single turn. `a <<= 2 <<= 3` executes two turns.
+
+Does this also mean that internally `z` is only updated once?
+Not necessarily, but most engines are also _update-minimal_, which extends the previous guarantee to all reactive values,
+i.e. no reactive value is going to be updated more than once during a turn.
+
+For
+``` C++
+a <<= 2; // output: z changed to 6
+b <<= 2; // output: z changed to 8
+```
+there are two outputs. Here's how to avoid the intermediate result:
+``` C++
+D::DoTransaction([] {
+    a <<= 2;
+    b <<= 2; 
+}); // output: z changed to 8
+```
+Input inside the function passed to `DoTransaction` does not immediately start a turn, but rather waits until the function returns.
+Then the changes of all inputs are propagated in a single turn.
+Besides offering a performance gain, this allows to process related inputs together.
+
+If there are multiple inputs to the same signal, all but the last one are discarded:
+``` C++
+a <<= 3; // output: z changed to 10
+
+D::DoTransaction([] {
+    a <<= 4;
+    a <<= 3; 
+}); // still 3, no change and no turn
+```
+
+## Modifying inputs in-place
+
+`VarSignals` require imperative input. So far, we've used `.Set` (or the `<<=` equivalent notation) to do that, but there might be situations where we want to modify the current signal value rather than replacing it:
+``` C++
+using std::string;
+using std::vector;
+
+USING_REACTIVE_DOMAIN(D)
+
+VarSignalT<vector<string>> data = MakeVar<D>(vector<string>{ });
+```
+``` C++
+auto v = data.Value(); // Copy
+v.push_back("hello");  // Change
+data <<= std::move(v); // Replace (using move to avoid extra copy)
+```
+Using this method, the new and old values will be compared internally, so in summary thats one copy, one comparison and two moves (one for the input, one after the comparison to apply the new value).
+
+The following method allows us to eliminate these intermediate steps by modifying the current value in-place:
+``` C++
+data.Modify([] (vector<string>& data) {
+    data.push_back("Hello");
+});
+
+data.Modify([] (vector<string>& data) {
+    data.push_back("World");
+});
+
+for (const auto& s : data.Value())
+    cout << s << endl;
+// output: Hello World
+```
+The drawback is that since we can not compare the old and new values, we loose the ability to detect whether the data was actually changed.
+We always have to assume that it did and re-calculate dependent signals.
+
+## Creating complex signals
+Signals can be combined to create more complex expressions, as shown in the next example.
+
+For two operands `a` and `b`, we want to compute sum, difference and product, get the respective expression as a string, put it into a pair together with the result and put those into a vector.
+
+First, we set up some type definitions and helper functions:
+``` C++
+USING_REACTIVE_DOMAIN(D)
+
+using std::string;
+
+using ExprPairT = std::pair<string,int>;
+using ExprVectT = std::vector<ExprPairT>;
+
+string makeExprStr(int a, int b, const char* op)
+{
+    return std::to_string(a) + string( op ) + std::to_string(b);
+}
+
+ExprPairT makeExprPair(const string& s, int v)
+{
+    return std::make_pair(s, v);
+}
+
+void printExpressions(const ExprVectT& expressions)
+{
+    cout << "Expressions: " << endl;
+    for (const auto& p : expressions)
+        cout << "\t" << p.first << " is " << p.second << endl;
 }
 ```
-The propagation engine is responsible for calling `Update` on successors.
 
-Constructing a `Signal` instance and linking it to a a node is done with `MakeSignal` or other operations that returns a signal.
+From here on, we will explore multiple possible implemenations.
 
-###### Synopsis
+#### Version 1
+In the first implemenation, we successively define intermediate signals:
+
 ``` C++
-namespace react
+    // Input operands
+    VarSignalT<int> a = MakeVar<D>(1);
+    VarSignalT<int> b = MakeVar<D>(2);
+
+    // Calculations
+    SignalT<int> sum  = a + b;
+    SignalT<int> diff = a - b;
+    SignalT<int> prod = a * b;
+
+    using std::placeholders::_1;
+    using std::placeholders::_2;
+
+    // Stringified expressions
+    SignalT<string> sumExpr =
+        MakeSignal(With(a,b), bind(makeExprStr, _1, _2, "+"));
+
+    SignalT<string> diffExpr =
+        MakeSignal(With(a,b), bind(makeExprStr, _1, _2, "-"));
+
+    SignalT<string> prodExpr =
+        MakeSignal(With(a,b), bind(makeExprStr, _1, _2, "*"));
+
+    // The expression vector
+    SignalT<ExprVectT> expressions = MakeSignal(
+        With(
+            MakeSignal(With(sumExpr, sum),   &makeExprPair),
+            MakeSignal(With(diffExpr, diff), &makeExprPair),
+            MakeSignal(With(prodExpr, prod), &makeExprPair)
+        ),
+        [] (const ExprPairT& sumP, const ExprPairT& diffP, const ExprPairT& prodP) {
+            return ExprVectT{ sumP, diffP, prodP};
+        });
+```
+``` C++
+Observe(expressions, printExpressions);
+```
+This is essentially a purely functional approach.
+One issue is that all the intermediate helper signals are exposed, even if we are only interested in `expressions`.
+The next implementation addresses that.
+
+#### Version 2
+
+We define a helper function `createExpressionSignal`, which takes the two operand signals as inputs and returns the vector signal:
+``` C++
+SignalT<ExprVectT> createExpressionSignal(const SignalT<int>& a, const SignalT<int>& b)
 {
-    template
-    <
-        typename D,
-        typename S
-    >
-    class Signal
-    {
-    public:
-        using ValueT = S;
+    using std::placeholders::_1;
+    using std::placeholders::_2;
 
-        // Constructor
-        Signal();
-        Signal(const Signal&);
-        Signal(Signal&&);
+    auto sumExpr =
+        MakeSignal(With(a,b), bind(makeExprStr, _1, _2, "+"));
 
-        // Assignment
-        Signal& operator=(const Signal&);
-        Signal& operator=(Signal&& other);
+    auto diffExpr =
+        MakeSignal(With(a,b), bind(makeExprStr, _1, _2, "-"));
 
-        // Tests if two Signal instances are equal
-        bool Equals(const Signal& other) const;
+    auto prodExpr =
+        MakeSignal(With(a,b), bind(makeExprStr, _1, _2, "*"));
 
-        // Tests if this instance is linked to a node
-        bool IsValid() const;
-
-        // Returns the current signal value
-        const S& Value() const;
-        const S& operator()() const;
-
-        // Equivalent to react::Flatten(*this)
-        S Flatten() const;
-    };
+    return MakeSignal(
+        With(
+            MakeSignal(With(sumExpr,  a + b), &makeExprPair),
+            MakeSignal(With(diffExpr, a - b), &makeExprPair),
+            MakeSignal(With(prodExpr, a * b), &makeExprPair)
+        ),
+        [] (const ExprPairT& sumP, const ExprPairT& diffP, const ExprPairT& prodP) {
+            return ExprVectT{ sumP, diffP, prodP };
+        });
 }
+
+// Input operands
+VarSignalT<int> a = MakeVar<D>(1);
+VarSignalT<int> b = MakeVar<D>(2);
+
+// The expression vector
+SignalT<ExprVectT> expressions = createExpressionSignal(a, b);
 ```
+Is it a problem that `expressions` depends on signals that are out of scope after we leave the function?
+And if no, does that mean that there are memory leaks?
+Neither is the case. The _actual_ signal - referred to as signal node from here on - is heap allocated.
+`Signal` and `VarSignal` have semantics of a shared pointer to that node.
+Furthermore, dependent signals share ownership of their inputs, so as long as `expressions` is still around `sumP`, `diffP` and `prodP` won't be destroyed either.
 
-### Template parameters
-<table>
-<tr>
-<td>D</td>
-<td>The domain this signal belongs to.</td>
-</tr>
-<tr>
-<td>S</td>
-<td>Signal value type. Aliased as member type <code>ValueT</code>.</td>
-</tr>
-</table>
+The previous example might seem unnecessarily complicated, but the declarative style does not have to be used for everything, as shown in the next version.
 
-### Member functions
+#### Version 3
 
-#### (Constructor)
-###### Syntax
+Instead of defining intermediate signals, we can just use regular imperative style inside the function that generates `expressions`:
 ``` C++
-Signal();                    // (1)
-Signal(const Signal& other); // (2)
-Signal(Signal&& other);      // (3)
+// Input operands
+VarSignalT<int> a = MakeVar<D>(1);
+VarSignalT<int> b = MakeVar<D>(2);
+
+// The expression vector
+SignalT<ExprVectT> expressions = MakeSignal(With(a,b), [] (int a, int b) {
+    ExprVectT result;
+
+    result.push_back(
+        make_pair(
+            makeExprStr(a, b, "+"),
+            a + b));
+
+    result.push_back(
+        make_pair(
+            makeExprStr(a, b, "-"),
+            a - b));
+
+    result.push_back(
+        make_pair(
+            makeExprStr(a, b, "*"),
+            a * b));
+
+    return result;
+});
 ```
-###### Semantics
-(1) Creates an invalid signal that is not linked to a signal node.
+The result is the same, and of the 3 versions, this one seems to be the most feasible.
 
-(2) Creates a signal that links to the same signal node as `other`.
+# Details
 
-(3) Creates a signal that moves shared ownership of the signal node from `other` to `this`.
-As a result, `other` becomes invalid.
+### Cycles
 
-**Note:** The default constructor creates an invalid signal, which is equivalent to `std::shared_ptr(nullptr)`.
-This is potentially dangerous and considering the declarative nature of signals, it should be avoided if possible.
-
-#### Equals
-###### Syntax
+It's generally not possible to construct cyclic graphs. In the following example
 ``` C++
-bool Equals(const Signal& other) const;
+SignalT<U> a;
+SignalT<U> b;
+
+a = MakeSignal(b, ...);
+b = MakeSignal(a, ...);
 ```
+`b` is still invalid at the time of construction, because it's not linked to any node. As such, the code will compile, but fail a runtime assertion.
 
-###### Semantics
-Returns true, if both `this` and `other` link to the same signal node.
-This function is used to compare two signals, because `==` is used as a combination operator instead.
-
-#### IsValid
-###### Syntax
+The exception to this rule are higher order signals:
 ``` C++
-bool IsValid() const;
+VarSignalT<U>           in      = MakeVar(...);
+VarSignalT<SignalT<U>>  outer   = MakeVar(a);
+
+SignalT<U>              flat    = Flatten(outer);
+
+// Cycle'd
+outer <<= flat;
 ```
+Creating cyclic graphs results in undefined behaviour.
 
-###### Semantics
-Returns true, if `this` is linked to a signal node.
+## Temporary signals
 
-#### Value, operator `()`
-###### Syntax
+There's a difference between using `MakeSignal` and implicit lifting with operators:
 ``` C++
-const S& Value() const;
-const S& operator()() const;
-```
+VarSignalT<int> a = MakeVar(...);
+VarSignalT<int> b = MakeVar(...);
+VarSignalT<int> c = MakeVar(...);
 
-###### Semantics
-Returns a const reference to the current signal value.
-
-#### Flatten
-###### Syntax
-``` C++
-S Flatten() const;
-```
-
-###### Semantics
-Semantically equivalent to the respective free function in namespace `react`.
-
-## VarSignal
-`VarSignal` extends the immutable `Signal` interface with functions that support imperative value input.
-In the dataflow graph, input signals are sources. As such, they don't have any predecessors.
-
-###### Synopsis
-``` C++
-namespace react
-{
-    template
-    <
-        typename D,
-        typename S
-    >
-    class VarSignal : public Signal<D,S>
-    {
-    public:
-        // Constructor
-        VarSignal();
-        VarSignal(const VarSignal&);
-        VarSignal(VarSignal&&);
-
-        // Assignment
-        VarSignal& operator=(const VarSignal&);
-        VarSignal& operator=(VarSignal&& other);
-
-        // Set new signal value
-        void Set(const S& newValue);
-        void Set(S&& newValue);
-
-        // Operator version of Set
-        const VarSignal& operator<<=(const S& newValue);
-        const VarSignal& operator<<=(S&& newValue);
-
-        // Modify current signal value in-place
-        void Modify(const F& func);
-    };
-}
-```
-
-### Member functions
-
-#### (Constructor), operator `=`
-Analogously defined to [Signal](#signal).
-
-#### Set
-###### Syntax
-``` C++
-void Set(const S& newValue) const;
-void Set(S&& newValue) const;
-```
-
-###### Semantics
-Set the the signal value of the linked variable signal node to `newValue`. If the old value equals the new value, the call has no effect.
-
-Furthermore, if `Set` was called inside of a transaction function, it will return after the changed value has been set and change propagation is delayed until the transaction function returns.
-Otherwise, propagation starts immediately and `Set` blocks until it's done.
-
-#### Operator `<<=`
-###### Syntax
-``` C++
-const VarSignal& operator<<=(const S& newValue);
-const VarSignal& operator<<=(S&& newValue);
-```
-
-###### Semantics
-Semantically equivalent to `Set`.
-
-#### Modify
-###### Syntax
-``` C++
-template <typename F>
-void Modify(const F& func);
-```
-
-###### Semantics
-TODO
-
-## TempSignal
-This class exposes additional type information of the linked node, which enables r-value based node merging at compile time.
-
-This is motivated by the difference between using `MakeSignal` and implicit lifting with operators:
-``` C++
 // Implicit lifting
 SignalT<int> xLift   = (a + b) * c;
 
-// Explicit MakeSignal
+// Explicit function
 SignalT<int> xFunc = MakeSignal(
     Width(a,b,c),
     [] (int a, int b, int c) {
         (a + b) * c;
     });
 ```
-Both versions calculate the same result, but their graph representations not equivalent.
-The sub-expression `a + b` results in an extra node with lifting, whereas `xFunc` only creates a single node for the whole expression.
-Consequently, lifting allows for more concise code, but comes at the cost of increased graph complexity.
-To prevent this, r-value signals are merged to a single node. The type information in `TempSignal` enables this, as illustrated by the following pseudo-code:
+While both versions calculate the same result, they are not equivalent.
+As shown by the graph earlier, the sub-expression `a + b` results in an extra node with lifting, whereas `xFunc` only creates a single node for the whole expression.
+That's because `xLift` is equivalent to
+``` C++
+// Explicit function
+SignalT<int> xLift = MakeSignal
+(
+    With
+    (
+        MakeSignal(With(a,b), AddFunctor( )),
+        c
+    ),
+    MultFunctor( )
+);
+```
+The overloaded operators create a new signal with a function that wraps their operation on the values of the signals.
+
+This presents a dilemma: On the one hand, being able to use operators directly results in more readable code, on the other hand creating additional nodes is rather expensive.
+They are heap-allocated, cache their value, store their predecessors, the propagation engine has to process them, and the compiler can't optimize the expression.
+
+To resolve this, all r-value signals are merged to a single node.
+This is requires a new type of signal: `TempSignal`.
+Unlike `SignalT<U>`, `TempSignalT<U,Op>` also stores information about it's underlying operation in the type. The following code shows the simplified principle:
 ``` C++
 TempSignalT<int,AddOp<int,int>>
     t = a + b;
@@ -278,16 +485,15 @@ TempSignalT<int,MultOp<AddOp<int,int>,int>>
     x = t * c;
 ```
 When an r-value `TempSignal` is passed to an operator, it'll move all the data out of the previous node and merge it into the newly created one.
-Since the operation is statically encoded in the type, the merged function can be optimized by the compiler.
-This results in a small overhead during construction, but mitigates any further cost during node updating.
+Since the operation is statically encoded in the type, the merged function can be optmized by the compiler.
+Besides some overhead during creation due to the node merging, the extra cost of temporary nodes is completely mitigated.
 
-`TempSignal` is usually not used as an l-value type, but instead implicitly converted to `Signal`.
-The following example demonstrates this:
+`TempSignals` are usually not exposed outside of temporary expressions, because they get downcasted to regular signals:
 ``` C++
 SignalT<int> x = (a + b) * c;
 ```
 1.  `a + b` returns a `TempSignal` `t`
-2. `t` is an r-value, so it gets merged by `t * c`, which returns a `TempSignal` as well.
+2. Since `t` is an r-value, it gets merged by `t * c`, which returns a `TempSignal` as well.
 3. By assigning the `TempSignal` to a `Signal`, the extra type information is erased.
 
 There is one situation, where temporary signals stay around longer; that is, when using `auto`.
@@ -299,184 +505,4 @@ auto t = a + b;
 // explicitly merged t into x
 auto x = std::move(t) * c;
 ```
-Without the `std::move`, there would be no merging, as `t` may be a `TempSignal` but can't be bound to an r-value reference.
-
-###### Synopsis
-``` C++
-namespace
-{
-    template
-    <
-        typename D,
-        typename S,
-        typename TOp
-    >
-    class TempSignal : public Signal<D,S>
-    {
-    public:
-        // Constructor
-        TempSignal();
-        TempSignal(const TempSignal&);
-        TempSignal(TempSignal&&);
-
-        // Assignment
-        TempSignal& operator=(const TempSignal&);
-        TempSignal& operator=(TempSignal&& other);
-    };
-}
-```
-
-### Member functions
-
-#### (Constructor), operator `=`
-Analogously defined to [Signal](#signal).
-
-# Functions
-
-###### Synopsis
-``` C++
-namespace react
-{
-    //Creates a new variable signal
-    VarSignal<D,S> MakeVar(V&& init);
-
-    // Creates a signal as a function of other signals
-    TempSignal<D,S,/*unspecified*/>
-        MakeSignal(F&& func, const Signal<D,TValues>& ... args);
-
-    // Creates a new signal by flattening a signal of a signal
-    Signal<D,T> Flatten(const Signal<D,Signal<D,T>>& other);
-} 
-```
-
-#### MakeVar
-###### Syntax
-``` C++
-template
-<
-    typename D,
-    typename V,
-    typename S = decay<V>::type,
->
-VarSignal<D,S> MakeVar(V&& init);
-```
-
-###### Semantics
-Creates a new input signal node and links it to the returned `VarSignal` instance.
-
-###### Graph
-<img src="images/flow_makevar.png" alt="Drawing" width="500px"/>
-
-#### MakeSignal
-###### Syntax
-``` C++
-template
-<
-    typename D,
-    typename F,
-    typename ... TValues,
-    typename S = result_of<F(TValues...)>::type
->
-TempSignal<D,S,/*unspecified*/>
-    MakeSignal(F&& func, const Signal<D,TValues>& ... args);
-```
-
-###### Semantics
-Creates a new signal node with value `v = func(args.Value(), ...)`.
-This value is set on construction and updated when any `args` have changed.
-
-The signature of `func` should be equivalent to:
-
-* `S func(const TValues& ...)`
-
-###### Graph
-<img src="images/flow_makesignal.png" alt="Drawing" width="500px"/>
-
-#### Flatten
-###### Syntax
-``` C++
-template
-<
-    typename D,
-    typename T
->
-Signal<D,T> Flatten(const Signal<D,Signal<D,T>>& other);
-```
-
-###### Semantics
-TODO
-
-###### Graph
-<img src="images/flow_flatten.png" alt="Drawing" width="500px"/>
-
-# Operators
-
-###### Synopsis
-``` C++
-namespace react
-{
-    //
-    // Overloaded unary operators
-    //      Arithmetic:     +   -   ++  --
-    //      Bitwise:        ~
-    //      Logical:        !
-    //
-
-    // OP <Signal>
-    TempSignal<D,S,/*unspecified*/>
-        OP(const TSignal& arg)
-
-    // OP <TempSignal>
-    TempSignal<D,S,/*unspecified*/>
-        OP(TempSignal<D,TVal,/*unspecified*/>&& arg);
-
-    //
-    // Overloaded binary operators
-    //      Arithmetic:     +   -   *   /   %
-    //      Bitwise:        &   |   ^
-    //      Comparison:     ==  !=  <   <=  >   >=
-    //      Logical:        &&  ||
-    //
-    // NOT overloaded:
-    //      Bitwise shift:  <<  >>
-    //
-
-
-    // <Signal> BIN_OP <Signal>
-    TempSignal<D,S,/*unspecified*/>
-        BIN_OP(const TLeftSignal& lhs, const TRightSignal& rhs)
-
-    // <Signal> BIN_OP <NonSignal>
-    TempSignal<D,S,/*unspecified*/>
-        BIN_OP(const TLeftSignal& lhs, TRightVal&& rhs);
-
-    // <NonSignal> BIN_OP <Signal>
-    TempSignal<D,S,/*unspecified*/>
-        BIN_OP(TLeftVal&& lhs, const TRightSignal& rhs);
-
-    // <TempSignal> BIN_OP <TempSignal>
-    TempSignal<D,S,/*unspecified*/>
-        BIN_OP(TempSignal<D,TLeftVal,/*unspecified*/>&& lhs,
-               TempSignal<D,TRightVal,/*unspecified*/>&& rhs);
-
-    // <TempSignal> BIN_OP <Signal>
-    TempSignal<D,S,/*unspecified*/>
-        BIN_OP(TempSignal<D,TLeftVal,/*unspecified*/>&& lhs,
-               const TRightSignal& rhs);
-
-    // <Signal> BIN_OP <TempSignal>
-    TempSignal<D,S,/*unspecified*/>
-        BIN_OP(const TLeftSignal& lhs,
-               TempSignal<D,TRightVal,/*unspecified*/>&& rhs)
-
-    // <TempSignal> BIN_OP <NonSignal>
-    TempSignal<D,S,/*unspecified*/>
-        BIN_OP(TempSignal<D,TLeftVal,/*unspecified*/>&& lhs,
-               TRightVal&& rhs);
-
-    // <NonSignal> BIN_OP <TempSignal>
-    TempSignal<D,S,/*unspecified*/>
-        BIN_OP(TLeftVal&& lhs,
-               TempSignal<D,TRightVal,/*unspecified*/>&& rhs);
-}
-```
+Note that without the `std::move`, there would be no merging, as `t` may be a `TempSignal` but can't be bound to an r-value reference.
