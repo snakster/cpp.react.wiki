@@ -66,7 +66,7 @@ The propagation engine is responsible for calling `Update` on successors.
 
 Constructing a `Signal` instance and linking it to a a node is done with `MakeSignal` or other operations that returns a signal.
 
-###### Synopsis
+### Synopsis
 ``` C++
 namespace react
 {
@@ -179,7 +179,7 @@ Semantically equivalent to the respective free function in namespace `react`.
 `VarSignal` extends the immutable `Signal` interface with functions that support imperative value input.
 In the dataflow graph, input signals are sources. As such, they don't have any predecessors.
 
-###### Synopsis
+### Synopsis
 ``` C++
 namespace react
 {
@@ -301,7 +301,7 @@ auto x = std::move(t) * c;
 ```
 Without the `std::move`, there would be no merging, as `t` may be a `TempSignal` but can't be bound to an r-value reference.
 
-###### Synopsis
+### Synopsis
 ``` C++
 namespace
 {
