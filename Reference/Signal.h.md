@@ -411,7 +411,7 @@ TODO
 
 # Operators
 
-###### Synopsis
+##### Synopsis
 ``` C++
 namespace react
 {
