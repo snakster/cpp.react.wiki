@@ -18,7 +18,6 @@ Contains the signal template classes and functions.
 
 ## Signal
 
-##### Description
 A signal is a reactive variable that can propagate its changes to dependents and react to changes of its dependencies.
 Dataflow between signals is modeled as a directed acyclic graph, where each signal is a node and edges denote a dependency relation.
 If an edge exists from `v1` to `v2` that means `v1` will propagate its changes to `v2`.
@@ -50,11 +49,11 @@ Once that happens, the graph is deconstructed from the bottom up.
 `Signal` erases the exact type of signal node it points to. It's only parametrized with the domain and the type of stored values.
 It provides read-only access to the current signal value, which is part of the minimal interface all signal nodes have in common.
 
-The updating procedure of a signal node generally looks like this, though details depend on the internal node type:
+In general, the update procedure of a signal node is implemented like this:
 ``` C++
 void Update()
 {
-    S newValue = evaluate(predecessors.Value() ...);
+    S newValue = /* calc new value */
 
     if (currentValue != newValue)
     {
@@ -64,10 +63,10 @@ void Update()
 }
 ```
 The propagation engine is responsible for calling `Update` on successors.
-It may not do so immediately, but order updates so that other predecessors that require updating in the same turn come first.
-This allows to eliminate repeated re-calculations. It also ensures that all values of `predecessors.Value()` are consistently from the current turn.
 
-##### Synopsis
+Constructing a `Signal` instance and linking it to a a node is done with `MakeSignal` or other operations that returns a signal.
+
+###### Synopsis
 ``` C++
 namespace react
 {
@@ -135,6 +134,9 @@ Signal(Signal&& other);      // (3)
 (3) Creates a signal that moves shared ownership of the signal node from `other` to `this`.
 As a result, `other` becomes invalid.
 
+**Note:** The default constructor creates an invalid signal, which is equivalent to `std::shared_ptr(nullptr)`.
+This is potentially dangerous and considering the declarative nature of signals, it should be avoided if possible.
+
 #### Equals
 ###### Syntax
 ``` C++
@@ -175,9 +177,8 @@ S Flatten() const;
 Semantically equivalent to the respective free function in namespace `react`.
 
 ## VarSignal
-
-###### Description
-A variable signal extends the immutable `Signal` interface with functions that support imperative value input.
+`VarSignal` extends the immutable `Signal` interface with functions that support imperative value input.
+In the dataflow graph, input signals are sources. As such, they don't have any predecessors.
 
 ###### Synopsis
 ``` C++
@@ -207,6 +208,9 @@ namespace react
         // Operator version of Set
         const VarSignal& operator<<=(const S& newValue);
         const VarSignal& operator<<=(S&& newValue);
+
+        // Modify current signal value in-place
+        void Modify(const F& func);
     };
 }
 ```
@@ -238,6 +242,16 @@ const VarSignal& operator<<=(S&& newValue);
 
 ###### Semantics
 Semantically equivalent to `Set`.
+
+#### Modify
+###### Syntax
+``` C++
+template <typename F>
+void Modify(const F& func);
+```
+
+###### Semantics
+TODO
 
 ## TempSignal
 
@@ -328,6 +342,10 @@ TempSignal<D,S,/*unspecified*/>
 ###### Semantics
 Creates a new signal node with value `v = func(args.Value(), ...)`.
 This value is set on construction and updated when any `args` have changed.
+
+The signature of `func` should be equivalent to:
+
+* `S func(const TValues& ...)`
 
 ###### Graph
 <img src="images/flow_makesignal.png" alt="Drawing" width="500px"/>
