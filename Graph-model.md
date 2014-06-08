@@ -1,5 +1,4 @@
-Reactive programming is declarative by nature.
-You don't set reactive values manually, but declare how to calculate them in terms of a function.
+Reactive programming is declarative in the sense that you only define _how_ to calculate something, but leave the actual application
 A runtime engine takes care of running that function whenever necessary.
 This principle applies to signals, event streams or any other abstraction provided by this library.
 
