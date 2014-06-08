@@ -1,22 +1,22 @@
-Reactive programming is declarative in the sense that you only define _how_ to calculate something, but leave the actual application
-A runtime engine takes care of running that function whenever necessary.
+Reactive programming is a declarative paradigm. The programmer defines _how_ to calculate something,
+but the control flow to run these calculations is implicitly handled by a runtime engine.
 This principle applies to signals, event streams or any other abstraction provided by this library.
 
-The dependency relations between reactive values implicitly form a graph which models the dataflow.
+The dependency relations between reactive values form a graph which models the dataflow.
 Each reactive value is a node and edges denote a dependency relation.
 If an edge exists from `a` to `b` that means `a` will propagate its changes to `b`.
 In other words, after a node changed, all its successors will be updated.
 
-To give an example, let `a`, `b` and `c` be arbitrary reactive signals. `x` is another signal that combines the former through use of primitive operators:
+To give an example, let `a`, `b` and `c` be arbitrary reactive values.
+`x` is another reactive value that combines the former through use an arbitrary binary operation `+`, which can be applied to reactive operands:
 ``` C++
-SignalT<int> a = ...;
-SignalT<int> b = ...;
-SignalT<int> c = ...;
-SignalT<int> x = (a + b) * c;
+x = (a + b) + c;
 ```
-This is the respective dataflow graph:
+This is the matching dataflow graph:
 <br />
 <img src="images/signals1.png" alt="Drawing" width="500px" />
+
+Understanding this graph represenatation is important when designing the reactive data model of a program.
 
 The graph data structures are not directly exposed by the API; they are accessible through lightweight proxies instead.
 Such a proxy is essentially a shared pointer to the heap-allocated node.
