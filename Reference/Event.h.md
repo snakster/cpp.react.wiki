@@ -23,7 +23,6 @@ Contains the event stream template classes and functions.
 
 ## Token
 
-###### Description
 This class is used as value type of token streams, which emit events without any value other than the fact that they occurred.
 
 ###### Definition
