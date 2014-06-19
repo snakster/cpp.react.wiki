@@ -17,7 +17,6 @@ Contains the base class for reactive domains and the macro to define them.
 
 ## DomainBase
 
-###### Description
 This class contains the functionality for domains defined with `REACTIVE_DOMAIN`.
 A domain cannot be instantiated. It is used to group domain-specific type aliases and static functions.
 
@@ -88,8 +87,7 @@ The purpose of this is
 
 ## Continuation
 
-###### Description
-This class manages ownership of a continuation. A continuation is a link between two domains (including from one domain to itself).
+This class manages ownership of a continuation. A continuation is a link between two domains (including from a domain to itself).
 
 ###### Synopsis
 ``` C++
@@ -97,14 +95,14 @@ namespace react
 {
     template
     <
-        typename TSourceDomain,
-        typename TTargetDomain
+        typename D,
+        typename D2
     >
     class Continuation
     {
         // Type aliases
-        using SourceDomainT = TSourceDomain;
-        using TargetDomainT = TTargetDomain;
+        using SourceDomainT = D;
+        using TargetDomainT = D2;
 
         // Constructor
         Continuation();
@@ -115,6 +113,18 @@ namespace react
     };
 }
 ```
+
+### Template parameters
+<table>
+<tr>
+<td>D</td>
+<td>The domain this continuation belongs to. Aliased as member type <code>SourceDomainT</code>.</td>
+</tr>
+<tr>
+<td>D2</td>
+<td>Signal value type. Aliased as member type <code>TargetDomainT</code>.</td>
+</tr>
+</table>
 
 # Functions
 ###### Synopsis
