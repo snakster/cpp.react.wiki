@@ -6,6 +6,9 @@ Contains the base class for reactive domains and the macro to define them.
 
 * [Classes](#classes)
   - [DomainBase](#domainbase)
+  - [Continuation](#continuation)
+* [Functions](#functions)
+  - [MakeContinuation](#makecontinuation)
 * [Macros](#macros)
   - [REACTIVE_DOMAIN](#reactive_domain)
   - [USING_REACTIVE_DOMAIN](#using_reactive_domain)
@@ -82,6 +85,132 @@ The purpose of this is
 * to avoid the overhead of additional turns.
 
 (1) uses the default turn flags for the transaction. (2) allows to set flags explicitly.
+
+## Continuation
+
+###### Description
+This class contains the functionality for domains defined with `REACTIVE_DOMAIN`.
+A domain cannot be instantiated. It is used to group domain-specific type aliases and static functions.
+
+###### Synopsis
+``` C++
+namespace react
+{
+    template
+    <
+        typename TSourceDomain,
+        typename TTargetDomain
+    >
+    class Continuation
+    {
+        // Type aliases
+        using SourceDomainT = TSourceDomain;
+        using TargetDomainT = TTargetDomain;
+
+        // Constructor
+        Continuation();
+        Continuation(Continuation&& other);
+
+        // Assignemnt
+        Continuation& operator=(Continuation&& other);
+    };
+}
+```
+
+# Functions
+###### Synopsis
+``` C++
+namespace react
+{
+    // Creates a continuation from domain D to D2
+    Observer<D,D2>
+        MakeContinuation<D,D2>(const Signal<D,S>& trigger, F&& func);
+    Observer<D,D2>
+        MakeContinuation<D,D2>(const Events<D,E>& trigger, F&& func);
+    Observer<D,D2>
+        MakeContinuation<D,D2>(const Events<D,E>& trigger,
+                               const SignalPack<D,TDepValues...>& depPack, F&& func);
+}
+```
+
+## MakeContinuation
+###### Syntax
+``` C++
+// (1)
+template
+<
+    typename D,
+    typename D2 = D,
+    typename S,
+    typename FIn
+>
+Continuation<D,D2> MakeContinuation(const Signal<D,S>& trigger, FIn&& func);
+
+// (2)
+template
+<
+    typename D,
+    typename D2 = D,
+    typename E,
+    typename FIn
+>
+Continuation<D,D2> MakeContinuation(const Events<D,E>& trigger, FIn&& func);
+
+// (3)
+template
+<
+    typename D,
+    typename D2 = D,
+    typename E,
+    typename FIn,
+    typename ... TDepValues
+>
+Continuation<D,D2>
+    MakeContinuation(const Events<D,E>& trigger,
+                     const SignalPack<D,TDepValues...>& depPack, FIn&& func);
+```
+
+###### Semantics
+(1) When the signal value `s` of `trigger` changes, `func(s)` is executed in a transaction of domain `D2`.
+As pseudo code:
+``` C++
+D2::DoTransaction([func, s] {
+    func(s)
+});
+```
+
+(2) For every event `e` in `trigger`, `func(e)` is called in a transaction of domain `D2`.
+Multiple events from the same turn are captured in a single transaction.
+As pseudo code:
+``` C++
+D2::DoTransaction([func, events] {
+    for (const auto& e : events)
+        func(e)
+});
+```
+
+(3) Similar to (2), but the synchronized values of signals in `depPack` are passed to `func` as additional arguments.
+Changes of signals in `depPack` do not trigger an update - only received events do.
+As pseudo code:
+``` C++
+D2::DoTransaction([func, events, depValues...] {
+    for (const auto& e : events)
+        func(e, depValues ...)
+});
+```
+
+The signature of `func` should be equivalent to:
+
+* (1) `void func(const S&)`
+* (2) `void func(const E&)`
+* (3) `void func(const E&, const TDepValues& ...)`
+
+``` C++
+D2::DoTransaction([func, events, depValues...] {
+    for (const auto& e : events)
+        func(e, depValues ...)
+});
+```
 
 # Macros
 
