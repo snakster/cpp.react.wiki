@@ -89,8 +89,7 @@ The purpose of this is
 ## Continuation
 
 ###### Description
-This class contains the functionality for domains defined with `REACTIVE_DOMAIN`.
-A domain cannot be instantiated. It is used to group domain-specific type aliases and static functions.
+This class manages ownership of a continuation. A continuation is a link between two domains (including from one domain to itself).
 
 ###### Synopsis
 ``` C++
@@ -123,11 +122,11 @@ namespace react
 namespace react
 {
     // Creates a continuation from domain D to D2
-    Observer<D,D2>
+    Continuation<D,D2>
         MakeContinuation<D,D2>(const Signal<D,S>& trigger, F&& func);
-    Observer<D,D2>
+    Continuation<D,D2>
         MakeContinuation<D,D2>(const Events<D,E>& trigger, F&& func);
-    Observer<D,D2>
+    Continuation<D,D2>
         MakeContinuation<D,D2>(const Events<D,E>& trigger,
                                const SignalPack<D,TDepValues...>& depPack, F&& func);
 }
@@ -172,7 +171,7 @@ Continuation<D,D2>
 
 ###### Semantics
 (1) When the signal value `s` of `trigger` changes, `func(s)` is executed in a transaction of domain `D2`.
-As pseudo code:
+In pseudo code:
 ``` C++
 D2::DoTransaction([func, s] {
     func(s)
@@ -181,7 +180,7 @@ D2::DoTransaction([func, s] {
 
 (2) For every event `e` in `trigger`, `func(e)` is called in a transaction of domain `D2`.
 Multiple events from the same turn are captured in a single transaction.
-As pseudo code:
+In pseudo code:
 ``` C++
 D2::DoTransaction([func, events] {
     for (const auto& e : events)
@@ -191,7 +190,7 @@ D2::DoTransaction([func, events] {
 
 (3) Similar to (2), but the synchronized values of signals in `depPack` are passed to `func` as additional arguments.
 Changes of signals in `depPack` do not trigger an update - only received events do.
-As pseudo code:
+In pseudo code:
 ``` C++
 D2::DoTransaction([func, events, depValues...] {
     for (const auto& e : events)
