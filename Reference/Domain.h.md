@@ -185,7 +185,7 @@ As pseudo code:
 ``` C++
 D2::DoTransaction([func, events] {
     for (const auto& e : events)
-        func(e)
+        func(e);
 });
 ```
 
@@ -195,7 +195,7 @@ As pseudo code:
 ``` C++
 D2::DoTransaction([func, events, depValues...] {
     for (const auto& e : events)
-        func(e, depValues ...)
+        func(e, depValues ...);
 });
 ```
 
@@ -208,7 +208,7 @@ The signature of `func` should be equivalent to:
 ``` C++
 D2::DoTransaction([func, events, depValues...] {
     for (const auto& e : events)
-        func(e, depValues ...)
+        func(e, depValues ...);
 });
 ```
 
