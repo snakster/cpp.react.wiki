@@ -133,9 +133,7 @@ Observer<D> Observe(const Events<D,E>& subject,
 
 (2) For every event `e` in `subject`, `func(e)` is called.
 
-(3) Similar to (2), but the synchronized values of signals in `depPack` are passed to `func` as additional arguments.
-
-NOTE: Changes of signals in `depPack` do not trigger an update - only received events do.
+(3) Similar to (2), but the synchronized values of signals in `depPack` are passed to `func` as additional arguments. Changes of signals in `depPack` do not trigger an update - only received events do.
 
 The signature of `func` should be equivalent to:
 
