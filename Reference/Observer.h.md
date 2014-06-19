@@ -92,12 +92,6 @@ namespace react
     Observer<D> Observe(const Events<D,E>& subject, F&& func);
     Observer<D> Observe(const Events<D,E>& subject,
                         const SignalPack<D,TDepValues...>& depPack, F&& func);
-
-    // Detaches all observers from the given subject
-    void DetachAllObservers(const TSubject& subject);
-
-    // Marks the currently active observer for detach after this turn
-    void DetachThisObserver();
 }
 ```
 
