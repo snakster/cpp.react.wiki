@@ -38,7 +38,6 @@ namespace react
 
 ## Events
 
-###### Description
 An instances of this class acts as a proxy to an event stream node.
 It takes shared ownership of the node, so while it exists, the node will not be destroyed.
 Copy, move and assignment semantics are similar to `std::shared_ptr`.
@@ -154,7 +153,6 @@ Semantically equivalent to the respective free functions in namespace `react`.
 
 ## EventSource
 
-###### Description
 An event source extends the immutable `Events` interface with functions that support imperative event input.
 
 ###### Synopsis
@@ -243,7 +241,6 @@ Semantically equivalent to `Emit`. In particular, chaining multiple events in a 
 
 ## TempEvents
 
-###### Description
 This class exposes additional type information of the linked node, which enables r-value based node merging at compile time.
 `TempEvents` is usually not used as an l-value type, but instead implicitly converted to `Events`.
 
