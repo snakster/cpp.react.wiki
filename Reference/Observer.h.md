@@ -43,21 +43,24 @@ If the handle is destroyed without calling `Detach()`, the lifetime of the obser
 
 ###### Synopsis
 ``` C++
-template <typename D>
-class Observer
+namespace react
 {
-public:
-    // Constructor
-    Observer();
-    Observer(Observer&& other);
+    template <typename D>
+    class Observer
+    {
+    public:
+        // Constructor
+        Observer();
+        Observer(Observer&& other);
 
-    // Assignemnt
-    Observer& operator=(Observer&& other)
+        // Assignemnt
+        Observer& operator=(Observer&& other)
 
-    bool IsValid() const;
+        bool IsValid() const;
 
-    void Detach();
-};
+        void Detach();
+    };
+}
 ```
 
 ## ScopedObserver
