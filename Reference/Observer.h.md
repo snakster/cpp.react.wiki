@@ -87,7 +87,7 @@ public:
 ``` C++
 namespace react
 {
-    // Creates an observer of the given signal
+    // Creates an observer of the given subject
     Observer<D> Observe(const Signal<D,S>& subject, F&& func);
     Observer<D> Observe(const Events<D,E>& subject, F&& func);
     Observer<D> Observe(const Events<D,E>& subject,
