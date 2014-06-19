@@ -4,13 +4,32 @@
 ### Summary
 Contains the observer template classes and functions.
 
+* [Constants](#constants)
+  - [ObserverAction](#observeraction)
 * [Classes](#classes)
   - [Observer](#observer)
   - [ScopedObserver](#scopedobserver)
 * [Functions](#functions)
   - [Observe](#observe)
-  - [DetachAllObservers](#detachallobservers)
-  - [DetachThisObserver](#detachthisobserver)
+
+# Constants
+
+## ObserverAction
+
+###### Description
+Observer functions can return values of this type to control further processing.
+
+###### Definition
+``` C++
+namespace react
+{
+    enum class ObserverAction
+    {
+        next,
+        stop_and_detach
+    };
+}
+```
 
 # Classes
 
@@ -123,9 +142,15 @@ NOTE: Changes of signals in `depPack` do not trigger an update - only received e
 
 The signature of `func` should be equivalent to:
 
-* (1) `void func(const S&)`
-* (2) `void func(const E&)`
-* (3) `void func(const E&, const TDepValues& ...)`
+* (1) `TRet func(const S&)`
+* (2) `TRet func(const E&)`
+* (3) `TRet func(const E&, const TDepValues& ...)`
+
+`TRet` can be either `ObserverAction` or `void`.
+
+By returning `ObserverAction::stop_and_detach`, the observer function can request its own detachment.
+Returning `ObserverAction::next` keeps the observer attached. Using a `void` return type is the same as
+always returning `ObserverAction::next`.
 
 ###### Graph
 (1) <br/>
@@ -136,31 +161,3 @@ The signature of `func` should be equivalent to:
 
 (3) <br/>
 <img src="images/flow_observe3.png" alt="Drawing" width="500px"/>
-
-## DetachAllObservers
-###### Syntax
-``` C++
-template <typename TSubject>
-void DetachAllObservers(const TSubject& subject)
-```
-
-###### Semantics
-Removes all registered observers for `subject`.
-
-**NOTE**: Calling `Detach` on an observer that has already been detached with this function results in undefined behavior.
-
-## DetachThisObserver
-###### Syntax
-``` C++
-void DetachThisObserver();
-```
-
-###### Semantics
-This function can be called in an observer callback function to mark it for detach.
-Calling it outside of an observer callback has no effect.
-
-The detach does not happen immediately, but only after the current turn is complete.
-This means that the observer might still be called for additional events.
-To prevent this, a stateful functor has to be used as callback.
-
-**NOTE**: Calling `Detach` on an observer that has already been detached with this function results in undefined behavior.
