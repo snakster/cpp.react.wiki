@@ -14,13 +14,12 @@ For single-threaded updating, it can provide glitch freedom and update minimalit
 # Usage
 The basic class template is `ToposortEngine<mode_tag>`. The following modes are supported:
 
-Mode tag            | Parallel updating | Concurrent input  | Concurrent turns
-:-------------------|:------------------|:------------------|:--------------
-sequential          | No                | No                | No
-sequential_queue    | No                | Yes               | No
-parallel            | Yes               | No                | No
-parallel_queue      | Yes               | Yes               | No
-parallel_pipeline   | Yes               | Yes               | Yes
+Mode tag              | Parallel updating | Concurrent input 
+:---------------------|:------------------|:----------------
+sequential            | No                | No
+sequential_concurrent | No                | Yes
+parallel              | Yes               | No
+parallel_concurrent   | Yes               | Yes
 
 
 Details
