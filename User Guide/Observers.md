@@ -21,7 +21,7 @@ The following tutorials use this domain definition:
 #include "react/Domain.h"
 ```
 ``` C++
-REACTIVE_DOMAIN(D);
+REACTIVE_DOMAIN(D, sequential)
 ```
 
 ## Creating subject-bound observers
