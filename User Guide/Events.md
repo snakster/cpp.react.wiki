@@ -25,7 +25,7 @@ For each of the following examples, these header files have to be included:
 ```
 A domain is defined as:
 ``` C++
-REACTIVE_DOMAIN(D);
+REACTIVE_DOMAIN(D, sequential);
 ```
 
 ## Hello World
