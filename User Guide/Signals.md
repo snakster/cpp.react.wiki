@@ -40,7 +40,7 @@ using std::endl;
 
 using namespace react;
 
-REACTIVE_DOMAIN(D)
+REACTIVE_DOMAIN(D, sequential)
 ```
 
 `Signal.h` defines the signal functionality and `Domain.h` allows to define a new reactive domain.
