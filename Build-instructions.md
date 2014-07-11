@@ -5,7 +5,7 @@
 
 # Project layout
 
-The source code of Cpp.React is organized as follows:
+The source code of C++React is organized as follows:
 ```
 cpp.react/
 
@@ -27,7 +27,7 @@ cpp.react/
 For use in your project, only the core library is relevant.
 
 # Dependencies
-* Cpp.React uses [Intel's Threading Building Blocks (TBB)](https://www.threadingbuildingblocks.org/).
+* C++React uses [Intel's Threading Building Blocks (TBB)](https://www.threadingbuildingblocks.org/).
   It is the only mandatory dependency.
 
 * Certain core library features also require the `boost::coroutine` library that's part of [Boost 1.55.0](http://www.boost.org/)
