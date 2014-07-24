@@ -1,1 +1,1 @@
-Most of the articles in the Wiki are deprecated and have been superseded by [this documentation](http://schlangster.github.io/cpp.react/).
+Most of the articles in the Wiki are deprecated and have been superseded by [the documentation](http://schlangster.github.io/cpp.react/).
