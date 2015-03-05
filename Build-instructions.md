@@ -77,7 +77,7 @@ For example, in Ubuntu 14.04 the respective packages are named:
 libtbb-dev
 
 (gtest)
-libgest-dev
+libgtest-dev
 
 (Boost coroutine)
 libboost-system1.55-dev
